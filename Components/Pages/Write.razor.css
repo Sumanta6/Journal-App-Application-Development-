@@ -1,0 +1,112 @@
+.write-page {
+    max-width: 900px;
+    margin: auto;
+    padding: 2rem;
+    background: #faf7f2;
+}
+
+/* Header */
+.write-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.back-btn {
+    font-size: 1.3rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.date-text {
+    color: #777;
+    font-size: 0.9rem;
+}
+
+/* Actions */
+.actions {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.delete-btn {
+    background: white;
+    border: 1px solid #e5e5e5;
+    color: #b91c1c;
+    padding: 0.4rem 0.9rem;
+    border-radius: 10px;
+}
+
+.save-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 0.4rem 1rem;
+    border-radius: 10px;
+}
+
+/* Cards */
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.4rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Writing section */
+.editor-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+}
+
+.editor-card textarea {
+    width: 100%;
+    min-height: 280px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    resize: none;
+}
+
+.editor-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: #777;
+}
+
+/* Mood section */
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.section-desc {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.6rem;
+}
+
+/* Mood buttons */
+.moods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mood {
+    background: #f1f1f1;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+    .mood.active {
+        background: #dbeafe;
+        border: 1px solid #3b82f6;
+    }

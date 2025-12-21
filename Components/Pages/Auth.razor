@@ -1,0 +1,110 @@
+﻿@page "/auth"
+@inject NavigationManager Nav
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <h1 class="title">Unlock Your Journal</h1>
+        <p class="subtitle">Your private space for daily reflection</p>
+
+        <h2 class="pin-title">🔐 Enter Your PIN</h2>
+
+        <div class="pin-inputs">
+            <input @ref="pin0"
+                   type="@(showPin ? "text" : "password")"
+                   maxlength="1"
+                   inputmode="numeric"
+                   class="pin-box"
+                   @bind="v0"
+                   @oninput="() => MoveNext(pin1)" />
+
+            <input @ref="pin1"
+                   type="@(showPin ? "text" : "password")"
+                   maxlength="1"
+                   inputmode="numeric"
+                   class="pin-box"
+                   @bind="v1"
+                   @oninput="() => MoveNext(pin2)"
+                   @onkeydown="(e) => MovePrev(e, pin0)" />
+
+            <input @ref="pin2"
+                   type="@(showPin ? "text" : "password")"
+                   maxlength="1"
+                   inputmode="numeric"
+                   class="pin-box"
+                   @bind="v2"
+                   @oninput="() => MoveNext(pin3)"
+                   @onkeydown="(e) => MovePrev(e, pin1)" />
+
+            <input @ref="pin3"
+                   type="@(showPin ? "text" : "password")"
+                   maxlength="1"
+                   inputmode="numeric"
+                   class="pin-box"
+                   @bind="v3"
+                   @onkeydown="(e) => MovePrev(e, pin2)" />
+        </div>
+
+        <!-- 👁 Show / Hide -->
+        <button class="toggle-pin" @onclick="TogglePin" type="button">
+            @(showPin ? "🙈 Hide PIN" : "👁 Show PIN")
+        </button>
+
+        <button class="unlock-btn" @onclick="Unlock">
+            Unlock Journal →
+        </button>
+
+    </div>
+
+    <p class="footer-text">
+        Your thoughts are encrypted and stored locally
+    </p>
+</div>
+
+@code {
+
+    // refs
+    ElementReference pin0;
+    ElementReference pin1;
+    ElementReference pin2;
+    ElementReference pin3;
+
+    // values
+    string v0 = "";
+    string v1 = "";
+    string v2 = "";
+    string v3 = "";
+
+    bool showPin = false;
+
+    async Task MoveNext(ElementReference next)
+    {
+        await next.FocusAsync();
+    }
+
+    async Task MovePrev(KeyboardEventArgs e, ElementReference prev)
+    {
+        if (e.Key == "Backspace")
+        {
+            await prev.FocusAsync();
+        }
+    }
+
+    void TogglePin()
+    {
+        showPin = !showPin;
+    }
+
+    void Unlock()
+    {
+        if (string.IsNullOrWhiteSpace(v0) ||
+            string.IsNullOrWhiteSpace(v1) ||
+            string.IsNullOrWhiteSpace(v2) ||
+            string.IsNullOrWhiteSpace(v3))
+        {
+            return; // ❌ incomplete PIN
+        }
+
+        Nav.NavigateTo("/home", true);
+    }
+}

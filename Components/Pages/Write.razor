@@ -1,0 +1,97 @@
+﻿@page "/write"
+@inject NavigationManager Nav
+
+<div class="write-page">
+
+    <!-- Header -->
+    <div class="write-header">
+        <button class="back-btn" @onclick="GoBack">←</button>
+
+        <div>
+            <h1>write</h1>
+            <p class="date-text">@DateText</p>
+        </div>
+
+        <div class="actions">
+            <button class="delete-btn" @onclick="DeleteEntry">🗑 Delete</button>
+            <button class="save-btn" @onclick="SaveEntry">💾 Save</button>
+        </div>
+    </div>
+
+    <!-- Writing Section -->
+    <div class="card editor-card">
+
+        <h2 class="editor-title">What’s on your mind today?</h2>
+
+        <textarea placeholder="Write freely — this space is just for you..."
+                  @bind="Content">
+        </textarea>
+
+        <div class="editor-footer">
+            <span>@WordCount words</span>
+            <span>Markdown supported</span>
+        </div>
+    </div>
+
+    <!-- Mood Section -->
+    <div class="card">
+        <h3 class="section-title">How are you feeling?</h3>
+        <p class="section-desc">Select the mood that best describes you right now.</p>
+
+        <div class="moods">
+            @foreach (var mood in Moods)
+            {
+                <button class="mood @(PrimaryMood == mood ? "active" : "")"
+                        @onclick="() => PrimaryMood = mood">
+                    @MoodEmoji[mood] @mood
+                </button>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+    string Content = "";
+    string PrimaryMood = "Calm";
+
+    readonly string[] Moods =
+    {
+        "Happy", "Calm", "Sad", "Anxious",
+        "Excited", "Grateful", "Frustrated", "Reflective"
+    };
+
+    readonly Dictionary<string, string> MoodEmoji = new()
+    {
+        ["Happy"] = "😊",
+        ["Calm"] = "😌",
+        ["Sad"] = "😔",
+        ["Anxious"] = "😰",
+        ["Excited"] = "🎉",
+        ["Grateful"] = "🙏",
+        ["Frustrated"] = "😤",
+        ["Reflective"] = "🤔"
+    };
+
+    string DateText =>
+        DateTime.Now.ToString("dddd, MMMM dd, yyyy");
+
+    int WordCount =>
+        string.IsNullOrWhiteSpace(Content)
+            ? 0
+            : Content.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+
+    void GoBack() => Nav.NavigateTo("/home");
+
+    void SaveEntry()
+    {
+        // temporary save
+        Nav.NavigateTo("/home");
+    }
+
+    void DeleteEntry()
+    {
+        Content = "";
+        Nav.NavigateTo("/home");
+    }
+}

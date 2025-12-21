@@ -1,0 +1,36 @@
+﻿@page "/entries"
+@inject NavigationManager Nav
+
+<div class="entries-page">
+
+    <!-- Header -->
+    <div class="entries-header">
+        <div>
+            <h1>Journal Entries</h1>
+            <p>0 entries total</p>
+        </div>
+
+        <button class="new-btn" @onclick="NewEntry">
+            📄 New Entry
+        </button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="card empty-state">
+        <div class="icon">📄</div>
+        <h3>No entries yet</h3>
+        <p>Start journaling to see your entries here</p>
+
+        <button class="primary-btn" @onclick="NewEntry">
+            Write Your First Entry
+        </button>
+    </div>
+
+</div>
+
+@code {
+    void NewEntry()
+    {
+        Nav.NavigateTo("/write");
+    }
+}

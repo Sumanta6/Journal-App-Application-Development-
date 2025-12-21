@@ -1,0 +1,139 @@
+.dashboard {
+    padding: 2.5rem;
+    background: #faf7f2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Welcome */
+.welcome-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2.5rem;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #fde7c8, #fdf4e7);
+}
+
+    .welcome-card h1 {
+        font-size: 2.2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-card p {
+        color: #555;
+        margin-bottom: 1.5rem;
+    }
+
+.primary-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.6rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sparkle {
+    font-size: 3rem;
+    opacity: 0.3;
+}
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+    .stat-card h2 {
+        margin: 0;
+    }
+
+.icon {
+    font-size: 1.8rem;
+}
+
+/* Grid */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 14px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.link {
+    color: #f59e0b;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+/* Week */
+.week {
+    display: flex;
+    justify-content: space-between;
+}
+
+.day {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .day.active {
+        background: #f59e0b;
+        color: white;
+    }
+
+/* Mood */
+.mood {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.emoji {
+    font-size: 2rem;
+}
+
+/* Entry */
+.entry {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #f5f5f5;
+    padding: 1rem;
+    border-radius: 12px;
+}
+
+.arrow {
+    margin-left: auto;
+    font-size: 1.5rem;
+}

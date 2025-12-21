@@ -1,0 +1,153 @@
+﻿@page "/search"
+
+<h1 class="page-title">Search & Filter</h1>
+
+<!-- Search Bar -->
+<div class="search-bar">
+    <input type="text"
+           placeholder="Search entries..."
+           @bind="SearchText" />
+
+    <button class="filter-btn">
+        Filters
+    </button>
+</div>
+
+<!-- Filters Card -->
+<div class="filter-card">
+
+    <!-- Mood Filter -->
+    <h4>Mood</h4>
+    <div class="mood-filter">
+        @foreach (var mood in AllMoods)
+        {
+            <button class="mood-chip @(SelectedMoods.Contains(mood) ? "active" : "")"
+                    @onclick="() => ToggleMood(mood)">
+                @mood
+            </button>
+        }
+    </div>
+
+    <!-- Date Range -->
+    <h4 class="mt">Date Range</h4>
+    <div class="date-range">
+
+        <div class="date-box">
+            <button @onclick="() => ShowFromCalendar = !ShowFromCalendar">
+                @(FromDate.HasValue ? FromDate.Value.ToString("dd MMM yyyy") : "From date")
+            </button>
+
+            @if (ShowFromCalendar)
+            {
+                <InputDate @bind-Value="FromDate"
+                           class="calendar"
+                           @onchange="HideFromCalendar" />
+            }
+        </div>
+
+        <div class="date-box">
+            <button @onclick="() => ShowToCalendar = !ShowToCalendar">
+                @(ToDate.HasValue ? ToDate.Value.ToString("dd MMM yyyy") : "To date")
+            </button>
+
+            @if (ShowToCalendar)
+            {
+                <InputDate @bind-Value="ToDate"
+                           class="calendar"
+                           @onchange="HideToCalendar" />
+            }
+        </div>
+
+    </div>
+</div>
+
+<!-- Results -->
+<p class="result-count">@FilteredEntries.Count results</p>
+
+@if (FilteredEntries.Count == 0)
+{
+    <div class="empty-state">
+        🔍
+        <h3>No entries found</h3>
+        <p>Try adjusting your search or filters</p>
+    </div>
+}
+else
+{
+    @foreach (var entry in FilteredEntries)
+    {
+        <div class="entry-card">
+            <h3>@entry.Date</h3>
+            <p>@entry.Content</p>
+            <span class="mood">@entry.PrimaryMood</span>
+        </div>
+    }
+}
+
+@code {
+
+    // TEMP SAMPLE DATA (replace with your JournalContext)
+    List<JournalEntry> Entries = new();
+
+    string SearchText = "";
+
+    List<string> SelectedMoods = new();
+
+    DateTime? FromDate;
+    DateTime? ToDate;
+
+    bool ShowFromCalendar;
+    bool ShowToCalendar;
+
+    List<string> AllMoods = new()
+    {
+        "Happy","Calm","Sad","Anxious","Excited","Grateful","Frustrated","Reflective"
+    };
+
+    List<JournalEntry> FilteredEntries =>
+        Entries.Where(e =>
+        {
+            if (!string.IsNullOrWhiteSpace(SearchText) &&
+                !e.Content.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (SelectedMoods.Any() && !SelectedMoods.Contains(e.PrimaryMood))
+                return false;
+
+            var entryDate = DateTime.Parse(e.Date);
+
+            if (FromDate.HasValue && entryDate < FromDate.Value)
+                return false;
+
+            if (ToDate.HasValue && entryDate > ToDate.Value)
+                return false;
+
+            return true;
+        }).ToList();
+
+    void ToggleMood(string mood)
+    {
+        if (SelectedMoods.Contains(mood))
+            SelectedMoods.Remove(mood);
+        else
+            SelectedMoods.Add(mood);
+    }
+
+    void HideFromCalendar(ChangeEventArgs e)
+    {
+        ShowFromCalendar = false;
+    }
+
+    void HideToCalendar(ChangeEventArgs e)
+    {
+        ShowToCalendar = false;
+    }
+
+    // Dummy model (REMOVE if you already have one)
+    class JournalEntry
+    {
+        public string Date { get; set; }
+        public string Content { get; set; }
+        public string PrimaryMood { get; set; }
+    }
+}

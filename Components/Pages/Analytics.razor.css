@@ -1,0 +1,80 @@
+.analytics-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 2rem;
+    background: #faf7f2;
+}
+
+/* Header */
+.analytics-header {
+    margin-bottom: 1.5rem;
+}
+
+    .analytics-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .analytics-header p {
+        color: #777;
+    }
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+    .stat-card h2 {
+        font-size: 1.6rem;
+        margin: 0.4rem 0;
+    }
+
+/* Layout */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+/* Cards */
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+}
+
+/* Chart placeholder */
+.chart-placeholder {
+    height: 240px;
+    border: 2px dashed #ddd;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+}
+
+/* Empty state */
+.empty-analytics {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+    .empty-analytics h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-analytics p {
+        color: #777;
+    }

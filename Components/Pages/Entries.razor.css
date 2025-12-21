@@ -1,0 +1,71 @@
+.entries-page {
+    max-width: 900px;
+    margin: auto;
+    padding: 2rem;
+    background: #faf7f2;
+}
+
+/* Header */
+.entries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+    .entries-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .entries-header p {
+        color: #777;
+        font-size: 0.9rem;
+    }
+
+/* Buttons */
+.new-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+/* Card */
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem 2rem;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+}
+
+    .empty-state .icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+    }
+
+    .empty-state p {
+        color: #777;
+        margin-bottom: 1.2rem;
+    }

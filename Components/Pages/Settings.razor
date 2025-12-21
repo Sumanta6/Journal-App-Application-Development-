@@ -1,0 +1,102 @@
+﻿@page "/settings"
+@inject NavigationManager Nav
+
+<div class="settings-page">
+
+    <!-- Header -->
+    <div class="settings-header">
+        <h1>Settings</h1>
+        <p>Customize your journal experience</p>
+    </div>
+
+    <!-- Security -->
+    <div class="card">
+        <h3>Security</h3>
+        <p class="section-desc">Manage your PIN and access</p>
+
+        <div class="row">
+            <div class="row-left">
+                🔒
+                <div>
+                    <strong>Reset PIN</strong>
+                    <small>Create a new 6-digit PIN</small>
+                </div>
+            </div>
+
+            <button class="outline-btn" @onclick="ResetPin">
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Data Management -->
+    <div class="card">
+        <h3>Data Management</h3>
+        <p class="section-desc">Export or clear your journal data</p>
+
+        <div class="row">
+            <div class="row-left">
+                ⬇️
+                <div>
+                    <strong>Export Journal</strong>
+                    <small>Download all entries as JSON</small>
+                </div>
+            </div>
+
+            <button class="outline-btn" @onclick="ExportData">
+                Export
+            </button>
+        </div>
+
+        <hr />
+
+        <div class="row danger">
+            <div class="row-left">
+                🗑
+                <div>
+                    <strong>Clear All Data</strong>
+                    <small>Permanently delete all entries and reset PIN</small>
+                </div>
+            </div>
+
+            <button class="danger-btn" @onclick="ClearAllData">
+                Clear Data
+            </button>
+        </div>
+    </div>
+
+    <!-- About -->
+    <div class="card">
+        <h3>About Journal</h3>
+
+        <p class="about-text">
+            Journal is your private, secure journaling app.
+            All data is stored locally on your device and protected by your PIN.
+        </p>
+
+        <hr />
+
+        <p class="version">Version 1.0.0</p>
+    </div>
+
+</div>
+
+@code {
+
+    void ResetPin()
+    {
+        // TEMP logic
+        Nav.NavigateTo("/auth", true);
+    }
+
+    void ExportData()
+    {
+        // Placeholder for export logic
+    }
+
+    void ClearAllData()
+    {
+        // Placeholder clear logic
+        Nav.NavigateTo("/auth", true);
+    }
+}

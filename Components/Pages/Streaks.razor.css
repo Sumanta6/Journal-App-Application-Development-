@@ -1,0 +1,99 @@
+.streaks-page {
+    max-width: 1000px;
+    margin: auto;
+    padding: 2rem;
+    background: #faf7f2;
+}
+
+/* Header */
+.header {
+    margin-bottom: 1.5rem;
+}
+
+    .header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .header p {
+        color: #777;
+    }
+
+/* Cards */
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+    .stat-card h2 {
+        font-size: 1.6rem;
+        margin: 0.4rem 0;
+    }
+
+/* Achievements */
+.achievements {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.achievement {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem;
+    border-radius: 14px;
+    border: 1px solid #eee;
+}
+
+    .achievement .badge {
+        font-size: 1.8rem;
+    }
+
+    .achievement small {
+        color: #777;
+        display: block;
+    }
+
+    /* Locked / Unlocked */
+    .achievement.locked {
+        opacity: 0.4;
+    }
+
+    .achievement.unlocked {
+        background: #fff7ed;
+        border-color: #f59e0b;
+    }
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+    .empty-state .emoji {
+        font-size: 3rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .empty-state p {
+        color: #777;
+    }

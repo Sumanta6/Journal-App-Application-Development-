@@ -1,0 +1,103 @@
+﻿@page "/home"
+@inject NavigationManager Nav
+
+<div class="home-page">
+
+    <!-- Welcome -->
+    <section class="welcome-card">
+        <div>
+            <h1>Welcome!</h1>
+            <p>Start journaling today and build your daily habit ✨</p>
+
+            <button class="primary-btn" @onclick="GoToWrite">
+                ✍ Write Today’s Entry
+            </button>
+        </div>
+
+        <div class="sparkle">✨</div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+        <div class="stat-card">
+            🔥
+            <h2>0</h2>
+            <p>Day Streak</p>
+        </div>
+
+        <div class="stat-card">
+            📄
+            <h2>0</h2>
+            <p>Entries</p>
+        </div>
+
+        <div class="stat-card">
+            📈
+            <h2>0</h2>
+            <p>Words</p>
+        </div>
+
+        <div class="stat-card">
+            #
+            <h2>0</h2>
+            <p>Tags</p>
+        </div>
+    </section>
+
+    <!-- Calendar + Mood -->
+    <section class="grid-2">
+
+        <!-- Calendar -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📅 Calendar</h3>
+                <span class="link" @onclick="GoToCalendar">View all</span>
+            </div>
+
+            <div class="empty-state">
+                <p>No activity yet</p>
+            </div>
+        </div>
+
+        <!-- Recent Mood -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Recent Mood</h3>
+                <span class="link" @onclick="GoToAnalytics">View analytics</span>
+            </div>
+
+            <div class="empty-state">
+                <span class="emoji">😐</span>
+                <p>No mood recorded</p>
+                <small>Write entries to see mood insights</small>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Recent Entries -->
+    <section class="card clickable" @onclick="GoToEntries">
+        <div class="card-header">
+            <h3>Recent Entries</h3>
+            <span class="link">View all</span>
+        </div>
+
+        <div class="empty-state large">
+            <span class="emoji">📖</span>
+            <p>No recent entries</p>
+            <small>Your latest entries will appear here</small>
+        </div>
+    </section>
+
+</div>
+
+@code {
+
+    void GoToWrite() => Nav.NavigateTo("/write");
+
+    void GoToCalendar() => Nav.NavigateTo("/calendar");
+
+    void GoToAnalytics() => Nav.NavigateTo("/analytics");
+
+    void GoToEntries() => Nav.NavigateTo("/entries");
+}

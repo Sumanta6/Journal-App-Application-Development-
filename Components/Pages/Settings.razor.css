@@ -1,0 +1,94 @@
+.settings-page {
+    max-width: 900px;
+    margin: auto;
+    padding: 2rem;
+    background: #faf7f2;
+}
+
+/* Header */
+.settings-header {
+    margin-bottom: 1.5rem;
+}
+
+    .settings-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .settings-header p {
+        color: #777;
+    }
+
+/* Card */
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 1.4rem;
+    margin-bottom: 1.5rem;
+}
+
+    .card h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+.section-desc {
+    font-size: 0.9rem;
+    color: #777;
+    margin-bottom: 1rem;
+}
+
+/* Rows */
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 0;
+}
+
+.row-left {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+    .row-left small {
+        display: block;
+        font-size: 0.8rem;
+        color: #777;
+    }
+
+hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 0.8rem 0;
+}
+
+/* Buttons */
+.outline-btn {
+    border: 1px solid #ddd;
+    background: white;
+    padding: 0.4rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.danger-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 0.45rem 1.1rem;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* About */
+.about-text {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.version {
+    font-size: 0.85rem;
+    color: #777;
+}

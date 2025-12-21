@@ -1,0 +1,86 @@
+﻿@page "/calendar"
+
+@using System.Globalization
+
+<div class="calendar-page">
+
+    <!-- Header -->
+    <div class="calendar-header">
+        <h1>@CurrentMonth.ToString("MMMM yyyy")</h1>
+
+        <div class="calendar-actions">
+            <button @onclick="PrevMonth">‹</button>
+            <button class="today-btn" @onclick="GoToday">Today</button>
+            <button @onclick="NextMonth">›</button>
+        </div>
+    </div>
+
+    <!-- Day names -->
+    <div class="day-names">
+        @foreach (var day in DayNames)
+        {
+            <div>@day</div>
+        }
+    </div>
+
+    <!-- Calendar grid -->
+    <div class="calendar-grid">
+        @foreach (var _ in Enumerable.Range(0, StartPadding))
+        {
+            <div class="day empty"></div>
+        }
+
+        @foreach (var day in DaysInMonth)
+        {
+            var isToday = day.Date == Today;
+            var isFuture = day.Date > Today;
+
+            <button class="day @(isToday ? "today" : "") @(isFuture ? "future" : "")"
+                    disabled="@isFuture">
+
+                <span class="date">@day.Day</span>
+
+                @if (isToday)
+                {
+                    <span class="plus">＋</span>
+                }
+            </button>
+        }
+    </div>
+
+    <!-- Mood Legend -->
+    <div class="legend">
+        <h3>Mood Legend</h3>
+
+        <div class="legend-items">
+            <span>😊 Happy</span>
+            <span>😌 Calm</span>
+            <span>😔 Sad</span>
+            <span>😰 Anxious</span>
+            <span>🎉 Excited</span>
+            <span>🙏 Grateful</span>
+            <span>😤 Frustrated</span>
+            <span>🤔 Reflective</span>
+        </div>
+    </div>
+
+</div>
+
+@code {
+    DateTime CurrentMonth = DateTime.Today;
+    DateTime Today = DateTime.Today;
+
+    string[] DayNames =
+        CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames;
+
+    IEnumerable<DateTime> DaysInMonth =>
+        Enumerable.Range(1, DateTime.DaysInMonth(CurrentMonth.Year, CurrentMonth.Month))
+                  .Select(d => new DateTime(CurrentMonth.Year, CurrentMonth.Month, d));
+
+    int StartPadding =>
+        (int)new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1).DayOfWeek;
+
+    void PrevMonth() => CurrentMonth = CurrentMonth.AddMonths(-1);
+    void NextMonth() => CurrentMonth = CurrentMonth.AddMonths(1);
+    void GoToday() => CurrentMonth = DateTime.Today;
+}

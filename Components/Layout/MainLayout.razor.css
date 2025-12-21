@@ -1,0 +1,17 @@
+.page {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+}
+
+.sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #0a2a6c, #3a0a5e);
+    color: white;
+}
+
+.content {
+    flex: 1;
+    background-color: #f9fafb;
+    overflow-y: auto;
+}

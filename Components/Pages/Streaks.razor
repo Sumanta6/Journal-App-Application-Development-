@@ -1,0 +1,81 @@
+﻿@page "/streaks"
+
+<div class="streaks-page">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Streaks & Achievements</h1>
+        <p>Track your consistency and milestones</p>
+    </div>
+
+    @if (TotalEntries == 0)
+    {
+        <!-- Empty State -->
+        <div class="card empty-state">
+            <div class="emoji">🔥</div>
+            <h3>No streaks yet</h3>
+            <p>Start journaling daily to build your streak</p>
+        </div>
+    }
+    else
+    {
+        <!-- Streak Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                🔥
+                <h2>@CurrentStreak</h2>
+                <p>Current Streak</p>
+            </div>
+
+            <div class="stat-card">
+                🏆
+                <h2>@LongestStreak</h2>
+                <p>Longest Streak</p>
+            </div>
+
+            <div class="stat-card">
+                📅
+                <h2>@TotalEntries</h2>
+                <p>Writing Days</p>
+            </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="card">
+            <h3>Achievements</h3>
+
+            <div class="achievements">
+                @foreach (var badge in Achievements)
+                {
+                    <div class="achievement @(badge.Unlocked ? "unlocked" : "locked")">
+                        <span class="badge">@badge.Icon</span>
+                        <div>
+                            <strong>@badge.Title</strong>
+                            <small>@badge.Description</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+    // TEMP DATA (replace later with JournalService)
+    int TotalEntries = 1;
+    int CurrentStreak = 1;
+    int LongestStreak = 1;
+
+    List<Achievement> Achievements => new()
+    {
+        new("📝", "First Entry", "Write your first journal entry", TotalEntries >= 1),
+        new("🔥", "3-Day Streak", "Write for 3 days in a row", LongestStreak >= 3),
+        new("💪", "7-Day Streak", "Write for 7 days in a row", LongestStreak >= 7),
+        new("🏆", "30-Day Streak", "Write for 30 days in a row", LongestStreak >= 30),
+        new("🌱", "10 Entries", "Write 10 journal entries", TotalEntries >= 10),
+        new("📚", "50 Entries", "Write 50 journal entries", TotalEntries >= 50),
+    };
+
+    record Achievement(string Icon, string Title, string Description, bool Unlocked);
+}
