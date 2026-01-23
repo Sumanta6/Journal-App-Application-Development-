@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace Final
+namespace Journalix
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

@@ -1,0 +1,49 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\obj\\Debug\\net9.0-android\\scopedcss\\bundle\\Journalix.styles.css",
+      "PackagePath": "staticwebassets\\Journalix.styles.css"
+    },
+    {
+      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\css\\app.css",
+      "PackagePath": "staticwebassets\\css\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\js\\quill-editor.js",
+      "PackagePath": "staticwebassets\\js\\quill-editor.js"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-android\\staticwebassets\\msbuild.Journalix.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-android\\staticwebassets\\msbuild.Journalix.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-android\\staticwebassets\\msbuild.build.Journalix.props",
+      "PackagePath": "build\\Journalix.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-android\\staticwebassets\\msbuild.buildMultiTargeting.Journalix.props",
+      "PackagePath": "buildMultiTargeting\\Journalix.props"
+    },
+    {
+      "Id": "obj\\Debug\\net9.0-android\\staticwebassets\\msbuild.buildTransitive.Journalix.props",
+      "PackagePath": "buildTransitive\\Journalix.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

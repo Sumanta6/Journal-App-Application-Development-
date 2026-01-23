@@ -1,19 +1,13 @@
 ﻿@inherits LayoutComponentBase
-@inject NavigationManager Nav
 
-@if (Nav.Uri.EndsWith("/auth"))
-{
-    @Body
-}
-else
-{
-    <div class="page">
-        <div class="sidebar">
-            <NavMenu />
-        </div>
-
-        <main class="content px-4">
-            @Body
-        </main>
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
     </div>
-}
+
+    <main>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>

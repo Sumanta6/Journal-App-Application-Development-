@@ -1,64 +1,80 @@
-/* Sidebar background */
+﻿/* Sidebar base */
+.top-row,
 .nav-scrollable {
-    background: linear-gradient(180deg, #0b1d4a, #2b0a3d);
-    height: calc(100vh - 3.5rem);
-    padding-top: 1rem;
+    background: #f9fafb; /* very light grey */
 }
 
-/* Top bar */
+/* Ensure sidebar fills full height */
+.nav-scrollable {
+    min-height: calc(100vh - 80px); /* fills remaining space under header */
+}
+
+/* Remove checkbox */
+.navbar-toggler {
+    display: none !important;
+}
+
+/* Header */
 .top-row {
-    height: 3.5rem;
-    background: linear-gradient(90deg, #0b1d4a, #2b0a3d);
-    display: flex;
-    align-items: center;
-    padding-left: 1.2rem;
+    padding: 20px 22px;
+    border-bottom: 1px solid #e5e7eb;
 }
 
-/* App title */
-.app-title {
-    font-size: 1.1rem;
+.brand-title {
+    font-size: 18px;
     font-weight: 600;
-    color: #fff;
-    letter-spacing: 0.5px;
+    color: #111827;
 }
 
-/* Menu layout */
+.brand-date {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Navigation container */
+.nav-scrollable {
+    padding: 24px 18px;
+}
+
+/* Navigation items */
 .nav-menu {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 18px; /* more breathing space */
 }
 
-/* Nav links */
+/* Button-like nav links */
 .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.65rem 1.2rem;
-    color: #dbe2ff;
-    font-size: 0.95rem;
-    border-radius: 8px;
-    margin: 0 0.75rem;
-    transition: background 0.2s ease, color 0.2s ease;
+    display: block;
+    width: 100%; /* ✅ full clickable width */
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #374151;
     text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
-/* Hover */
-.nav-link:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-}
+    /* Hover */
+    .nav-link:hover {
+        background: #e5e7eb;
+        color: #111827;
+        transform: translateX(4px); /* ✅ subtle professional motion */
+    }
 
-/* Active page */
-.nav-link.active {
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
-    font-weight: 600;
-}
+    /* Active page */
+    .nav-link.active {
+        background: #ffffff;
+        color: #111827;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
 
-/* Icons */
-.icon {
-    font-size: 1rem;
-    width: 20px;
-    text-align: center;
+/* Remove underline globally */
+a,
+a:hover,
+a:focus,
+a:active {
+    text-decoration: none !important;
 }

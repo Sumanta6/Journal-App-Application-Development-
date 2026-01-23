@@ -1,102 +1,88 @@
 ﻿@page "/settings"
-@inject NavigationManager Nav
 
-<div class="settings-page">
+<div class="settings-wrapper">
+    <div class="settings-container">
 
-    <!-- Header -->
-    <div class="settings-header">
-        <h1>Settings</h1>
-        <p>Customize your journal experience</p>
-    </div>
+        <!-- Header -->
+        <div class="settings-header">
+            <h1>Settings</h1>
+            <p>Manage your journal preferences</p>
+        </div>
 
-    <!-- Security -->
-    <div class="card">
-        <h3>Security</h3>
-        <p class="section-desc">Manage your PIN and access</p>
+        <!-- Appearance -->
+        <div class="settings-card">
+            <div class="card-header">
+                <span class="icon">☀</span>
+                <h3>Appearance</h3>
+            </div>
 
-        <div class="row">
-            <div class="row-left">
-                🔒
+            <div class="setting-row">
                 <div>
-                    <strong>Reset PIN</strong>
-                    <small>Create a new 6-digit PIN</small>
+                    <strong>Dark Mode</strong>
+                    <p>Switch between light and dark themes</p>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" />
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div class="settings-card">
+            <div class="card-header">
+                <span class="icon">🔒</span>
+                <h3>Security</h3>
+            </div>
+
+            <div class="form-group">
+                <label>Current PIN</label>
+                <input type="password" placeholder="Enter current PIN" />
+            </div>
+
+            <div class="form-group">
+                <label>New PIN</label>
+                <input type="password" placeholder="Enter new PIN" />
+            </div>
+
+            <div class="form-group">
+                <label>Confirm New PIN</label>
+                <input type="password" placeholder="Confirm new PIN" />
+            </div>
+
+            <button class="primary-btn">
+                🔐 Change PIN
+            </button>
+        </div>
+
+        <!-- Export -->
+        <div class="settings-card">
+            <div class="card-header">
+                <span class="icon">📄</span>
+                <h3>Export Journal</h3>
+            </div>
+
+            <p class="card-desc">
+                Export your journal entries to a professionally formatted PDF document.
+            </p>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" />
+                </div>
+
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" />
                 </div>
             </div>
 
-            <button class="outline-btn" @onclick="ResetPin">
-                Reset
-            </button>
-        </div>
-    </div>
-
-    <!-- Data Management -->
-    <div class="card">
-        <h3>Data Management</h3>
-        <p class="section-desc">Export or clear your journal data</p>
-
-        <div class="row">
-            <div class="row-left">
-                ⬇️
-                <div>
-                    <strong>Export Journal</strong>
-                    <small>Download all entries as JSON</small>
-                </div>
-            </div>
-
-            <button class="outline-btn" @onclick="ExportData">
-                Export
+            <button class="primary-btn">
+                ⬇ Export to PDF
             </button>
         </div>
 
-        <hr />
-
-        <div class="row danger">
-            <div class="row-left">
-                🗑
-                <div>
-                    <strong>Clear All Data</strong>
-                    <small>Permanently delete all entries and reset PIN</small>
-                </div>
-            </div>
-
-            <button class="danger-btn" @onclick="ClearAllData">
-                Clear Data
-            </button>
-        </div>
     </div>
-
-    <!-- About -->
-    <div class="card">
-        <h3>About Journal</h3>
-
-        <p class="about-text">
-            Journal is your private, secure journaling app.
-            All data is stored locally on your device and protected by your PIN.
-        </p>
-
-        <hr />
-
-        <p class="version">Version 1.0.0</p>
-    </div>
-
 </div>
-
-@code {
-
-    void ResetPin()
-    {
-        // TEMP logic
-        Nav.NavigateTo("/auth", true);
-    }
-
-    void ExportData()
-    {
-        // Placeholder for export logic
-    }
-
-    void ClearAllData()
-    {
-        // Placeholder clear logic
-        Nav.NavigateTo("/auth", true);
-    }
-}

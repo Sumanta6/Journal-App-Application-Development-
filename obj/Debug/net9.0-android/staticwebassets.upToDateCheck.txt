@@ -1,0 +1,10 @@
+wwwroot\js\quill-editor.js
+wwwroot\css\bootstrap\bootstrap.min.css
+wwwroot\css\bootstrap\bootstrap.min.css.map
+wwwroot\index.html
+wwwroot\css\app.css
+C:\Users\cc\source\repos\Journalix\wwwroot\js\quill-editor.js
+C:\Users\cc\source\repos\Journalix\wwwroot\css\bootstrap\bootstrap.min.css
+C:\Users\cc\source\repos\Journalix\wwwroot\css\bootstrap\bootstrap.min.css.map
+C:\Users\cc\source\repos\Journalix\wwwroot\index.html
+C:\Users\cc\source\repos\Journalix\wwwroot\css\app.css

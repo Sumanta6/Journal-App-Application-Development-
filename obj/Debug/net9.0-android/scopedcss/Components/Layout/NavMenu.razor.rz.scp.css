@@ -1,0 +1,80 @@
+/* Sidebar base */
+.top-row[b-rh52fgxsiq],
+.nav-scrollable[b-rh52fgxsiq] {
+    background: #f9fafb; /* very light grey */
+}
+
+/* Ensure sidebar fills full height */
+.nav-scrollable[b-rh52fgxsiq] {
+    min-height: calc(100vh - 80px); /* fills remaining space under header */
+}
+
+/* Remove checkbox */
+.navbar-toggler[b-rh52fgxsiq] {
+    display: none !important;
+}
+
+/* Header */
+.top-row[b-rh52fgxsiq] {
+    padding: 20px 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.brand-title[b-rh52fgxsiq] {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.brand-date[b-rh52fgxsiq] {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Navigation container */
+.nav-scrollable[b-rh52fgxsiq] {
+    padding: 24px 18px;
+}
+
+/* Navigation items */
+.nav-menu[b-rh52fgxsiq] {
+    display: flex;
+    flex-direction: column;
+    gap: 18px; /* more breathing space */
+}
+
+/* Button-like nav links */
+.nav-link[b-rh52fgxsiq] {
+    display: block;
+    width: 100%; /* ✅ full clickable width */
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #374151;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+    /* Hover */
+    .nav-link:hover[b-rh52fgxsiq] {
+        background: #e5e7eb;
+        color: #111827;
+        transform: translateX(4px); /* ✅ subtle professional motion */
+    }
+
+    /* Active page */
+    .nav-link.active[b-rh52fgxsiq] {
+        background: #ffffff;
+        color: #111827;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+/* Remove underline globally */
+a[b-rh52fgxsiq],
+a:hover[b-rh52fgxsiq],
+a:focus[b-rh52fgxsiq],
+a:active[b-rh52fgxsiq] {
+    text-decoration: none !important;
+}

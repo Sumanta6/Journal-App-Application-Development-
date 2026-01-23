@@ -1,153 +1,286 @@
 ﻿@page "/search"
 
-<h1 class="page-title">Search & Filter</h1>
+@inject NavigationManager Nav
+@inject Journalix.Services.JournalService JournalService
 
-<!-- Search Bar -->
-<div class="search-bar">
-    <input type="text"
-           placeholder="Search entries..."
-           @bind="SearchText" />
+<div class="search-wrapper">
+    <div class="search-container">
 
-    <button class="filter-btn">
-        Filters
-    </button>
-</div>
+        <!-- Header -->
+        <div class="search-header">
+            <h2>Search Entries</h2>
+            <p>Find your journal entries by keyword or filters</p>
+        </div>
 
-<!-- Filters Card -->
-<div class="filter-card">
+        <!-- Search bar -->
+        <div class="search-bar">
+            <input placeholder="Search by title or content..."
+                   value="@SearchText"
+                   @oninput="OnSearchInput" />
 
-    <!-- Mood Filter -->
-    <h4>Mood</h4>
-    <div class="mood-filter">
-        @foreach (var mood in AllMoods)
+            <button class="filter-btn" @onclick="ToggleFilters">
+                Filters
+                @if (ActiveFilterCount > 0)
+                {
+                    <span class="filter-count">@ActiveFilterCount</span>
+                }
+            </button>
+        </div>
+
+        <!-- Filters -->
+        @if (ShowFilters)
         {
-            <button class="mood-chip @(SelectedMoods.Contains(mood) ? "active" : "")"
-                    @onclick="() => ToggleMood(mood)">
-                @mood
-            </button>
+            <div class="filter-card">
+
+                <div class="filter-header">
+                    <h4>Filter Options</h4>
+                    @if (ActiveFilterCount > 0)
+                    {
+                        <button class="clear-btn" @onclick="ClearFilters">
+                            Clear all
+                        </button>
+                    }
+                </div>
+
+                <!-- Date range -->
+                <div class="filter-row">
+                    <div>
+                        <label>From Date</label>
+                        <input type="date"
+                               value="@FromDateString"
+                               @onchange="OnFromDateChanged" />
+                    </div>
+
+                    <div>
+                        <label>To Date</label>
+                        <input type="date"
+                               value="@ToDateString"
+                               @onchange="OnToDateChanged" />
+                    </div>
+                </div>
+
+                <!-- Category -->
+                <div class="filter-section">
+                    <label>Category</label>
+                    <select value="@Category" @onchange="OnCategoryChanged">
+                        <option value="">All categories</option>
+                        <option>Personal</option>
+                        <option>Work</option>
+                        <option>Health</option>
+                        <option>Travel</option>
+                        <option>Reflection</option>
+                    </select>
+                </div>
+
+                <!-- Moods -->
+                <div class="filter-section">
+                    <label>Moods</label>
+                    <div class="chip-group">
+                        @foreach (var mood in Moods)
+                        {
+                            <button class="chip @(SelectedMoods.Contains(mood) ? "active" : "")"
+                                    @onclick="() => ToggleMood(mood)">
+                                @mood
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="filter-section">
+                    <label>Tags</label>
+                    <div class="chip-group">
+                        @foreach (var tag in Tags)
+                        {
+                            <button class="chip tag @(SelectedTags.Contains(tag) ? "active" : "")"
+                                    @onclick="() => ToggleTag(tag)">
+                                #@tag
+                            </button>
+                        }
+                    </div>
+                </div>
+
+            </div>
         }
-    </div>
 
-    <!-- Date Range -->
-    <h4 class="mt">Date Range</h4>
-    <div class="date-range">
+        <!-- Results -->
+        @if (HasSearched)
+        {
+            <div class="results-info">
+                @Results.Count entries found
+            </div>
 
-        <div class="date-box">
-            <button @onclick="() => ShowFromCalendar = !ShowFromCalendar">
-                @(FromDate.HasValue ? FromDate.Value.ToString("dd MMM yyyy") : "From date")
-            </button>
-
-            @if (ShowFromCalendar)
+            @if (Results.Count == 0)
             {
-                <InputDate @bind-Value="FromDate"
-                           class="calendar"
-                           @onchange="HideFromCalendar" />
+                <div class="empty-results">
+                    <div class="icon">🔍</div>
+                    <h3>No entries found</h3>
+                    <p>Try adjusting your search or filters</p>
+                </div>
             }
-        </div>
-
-        <div class="date-box">
-            <button @onclick="() => ShowToCalendar = !ShowToCalendar">
-                @(ToDate.HasValue ? ToDate.Value.ToString("dd MMM yyyy") : "To date")
-            </button>
-
-            @if (ShowToCalendar)
+            else
             {
-                <InputDate @bind-Value="ToDate"
-                           class="calendar"
-                           @onchange="HideToCalendar" />
+                <div class="entries-list">
+                    @foreach (var entry in Results)
+                    {
+                        <div class="entry-card">
+
+                            <div class="entry-header">
+                                <h3>@entry.Title</h3>
+
+                                <button class="edit-link"
+                                        @onclick="() => EditEntry(entry.Id)">
+                                    ✏ Edit
+                                </button>
+                            </div>
+
+                            <span class="entry-date">
+                                @entry.CreatedAt.ToString("dddd, MMM dd yyyy")
+                            </span>
+
+                            <div class="entry-excerpt">
+                                @((MarkupString)(
+                                                    entry.Content.Length > 200
+                                                    ? entry.Content.Substring(0, 200) + "..."
+                                                    : entry.Content
+                                                    ))
+                </div>
+
+                        </div>
+                        }
+                </div>
             }
-        </div>
+        }
 
     </div>
 </div>
-
-<!-- Results -->
-<p class="result-count">@FilteredEntries.Count results</p>
-
-@if (FilteredEntries.Count == 0)
-{
-    <div class="empty-state">
-        🔍
-        <h3>No entries found</h3>
-        <p>Try adjusting your search or filters</p>
-    </div>
-}
-else
-{
-    @foreach (var entry in FilteredEntries)
-    {
-        <div class="entry-card">
-            <h3>@entry.Date</h3>
-            <p>@entry.Content</p>
-            <span class="mood">@entry.PrimaryMood</span>
-        </div>
-    }
-}
 
 @code {
-
-    // TEMP SAMPLE DATA (replace with your JournalContext)
-    List<JournalEntry> Entries = new();
-
+    // 🔎 Search state
     string SearchText = "";
+    bool ShowFilters = false;
+    bool HasSearched = false;
 
-    List<string> SelectedMoods = new();
-
+    // Filters
     DateTime? FromDate;
     DateTime? ToDate;
+    string Category = "";
 
-    bool ShowFromCalendar;
-    bool ShowToCalendar;
+    List<string> SelectedMoods = new();
+    List<string> SelectedTags = new();
 
-    List<string> AllMoods = new()
+    // Results
+    List<Journalix.Models.JournalEntry> Results = new();
+
+    // Display helpers
+    string? FromDateString => FromDate?.ToString("yyyy-MM-dd");
+    string? ToDateString => ToDate?.ToString("yyyy-MM-dd");
+
+    // Static data
+    List<string> Moods = new()
     {
-        "Happy","Calm","Sad","Anxious","Excited","Grateful","Frustrated","Reflective"
+        "😊 Happy","🎉 Excited","😌 Relaxed","🙏 Grateful","💪 Confident",
+        "😐 Calm","🤔 Thoughtful","🧐 Curious","💭 Nostalgic","😶 Bored",
+        "😢 Sad","😠 Angry","😰 Stressed","😔 Lonely","😟 Anxious"
     };
 
-    List<JournalEntry> FilteredEntries =>
-        Entries.Where(e =>
+    List<string> Tags = new()
+    {
+        "Work","Career","Studies","Family","Health","Fitness",
+        "Travel","Reflection","Finance","Self-care","Music","Reading"
+    };
+
+    int ActiveFilterCount =>
+        (FromDate.HasValue ? 1 : 0) +
+        (ToDate.HasValue ? 1 : 0) +
+        (!string.IsNullOrEmpty(Category) ? 1 : 0) +
+        SelectedMoods.Count +
+        SelectedTags.Count;
+
+    // 🔁 Events
+    async Task OnSearchInput(ChangeEventArgs e)
+    {
+        SearchText = e.Value?.ToString() ?? "";
+
+        if (string.IsNullOrWhiteSpace(SearchText) && ActiveFilterCount == 0)
         {
-            if (!string.IsNullOrWhiteSpace(SearchText) &&
-                !e.Content.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
-                return false;
+            Results.Clear();
+            HasSearched = false;
+            return;
+        }
 
-            if (SelectedMoods.Any() && !SelectedMoods.Contains(e.PrimaryMood))
-                return false;
+        await RunSearch();
+    }
 
-            var entryDate = DateTime.Parse(e.Date);
+    async Task OnCategoryChanged(ChangeEventArgs e)
+    {
+        Category = e.Value?.ToString() ?? "";
+        await RunSearch();
+    }
 
-            if (FromDate.HasValue && entryDate < FromDate.Value)
-                return false;
+    async Task OnFromDateChanged(ChangeEventArgs e)
+    {
+        FromDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
+        await RunSearch();
+    }
 
-            if (ToDate.HasValue && entryDate > ToDate.Value)
-                return false;
+    async Task OnToDateChanged(ChangeEventArgs e)
+    {
+        ToDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
+        await RunSearch();
+    }
 
-            return true;
-        }).ToList();
-
-    void ToggleMood(string mood)
+    async Task ToggleMood(string mood)
     {
         if (SelectedMoods.Contains(mood))
             SelectedMoods.Remove(mood);
         else
             SelectedMoods.Add(mood);
+
+        await RunSearch();
     }
 
-    void HideFromCalendar(ChangeEventArgs e)
+    async Task ToggleTag(string tag)
     {
-        ShowFromCalendar = false;
+        if (SelectedTags.Contains(tag))
+            SelectedTags.Remove(tag);
+        else
+            SelectedTags.Add(tag);
+
+        await RunSearch();
     }
 
-    void HideToCalendar(ChangeEventArgs e)
+    async Task ClearFilters()
     {
-        ShowToCalendar = false;
+        SearchText = "";
+        FromDate = null;
+        ToDate = null;
+        Category = "";
+        SelectedMoods.Clear();
+        SelectedTags.Clear();
+
+        Results.Clear();
+        HasSearched = false;
     }
 
-    // Dummy model (REMOVE if you already have one)
-    class JournalEntry
+    void ToggleFilters() => ShowFilters = !ShowFilters;
+
+    async Task RunSearch()
     {
-        public string Date { get; set; }
-        public string Content { get; set; }
-        public string PrimaryMood { get; set; }
+        HasSearched = true;
+
+        Results = await JournalService.SearchEntriesAsync(
+            SearchText,
+            FromDate,
+            ToDate,
+            Category,
+            SelectedMoods,
+            SelectedTags
+        );
+    }
+
+    void EditEntry(int id)
+    {
+        Nav.NavigateTo($"/write/{id}");
     }
 }

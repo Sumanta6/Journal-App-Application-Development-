@@ -1,4 +1,4 @@
-﻿namespace Final
+﻿namespace Journalix
 {
     public partial class MainPage : ContentPage
     {

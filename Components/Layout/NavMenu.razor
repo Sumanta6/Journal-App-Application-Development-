@@ -1,47 +1,48 @@
-﻿<div class="top-row navbar">
-    <span class="app-title">Journal</span>
+﻿@using System.Globalization
+
+<div class="top-row navbar navbar-dark">
+    <div class="brand-area">
+        <div class="brand-icon">📘</div>
+        <div>
+            <div class="brand-title">Journalix</div>
+            <div class="brand-date">
+                @DateTime.Now.ToString("dddd, MMMM dd, yyyy", CultureInfo.InvariantCulture)
+            </div>
+        </div>
+    </div>
 </div>
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable">
     <nav class="nav-menu">
 
-        <NavLink class="nav-link" href="home">
-            <span class="icon">🏠</span>
-            <span>Home</span>
+        <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
+            🏠 <span>Home</span>
         </NavLink>
 
-        <NavLink class="nav-link" href="calendar">
-            <span class="icon">📅</span>
-            <span>Calendar</span>
+        <NavLink href="/calendar" class="nav-link">
+            📅 <span>Calendar</span>
         </NavLink>
 
-        <NavLink class="nav-link" href="write">
-            <span class="icon">✍</span>
-            <span>Write</span>
+        <NavLink href="/write" class="nav-link">
+            ✍ <span>Write</span>
         </NavLink>
 
-        <NavLink class="nav-link" href="entries">
-            <span class="icon">📘</span>
-            <span>Entries</span>
+        <NavLink href="/entries" class="nav-link">
+            📘 <span>Entries</span>
         </NavLink>
 
-        <NavLink class="nav-link" href="search">
-            <span class="icon">🔍</span>
-            <span>Search</span>
+        <NavLink href="/search" class="nav-link">
+            🔍 <span>Search</span>
         </NavLink>
 
-        <NavLink class="nav-link" href="analytics">
-            <span class="icon">📊</span>
-            <span>Analytics</span>
+        <NavLink href="/analytics" class="nav-link">
+            📊 <span>Analytics</span>
         </NavLink>
 
-        <NavLink class="nav-link" href="streaks">
-            <span class="icon">🔥</span>
-            <span>Streaks</span>
-        </NavLink>
-
-        <NavLink class="nav-link" href="settings">
-            <span class="icon">⚙</span>
-            <span>Settings</span>
+        <NavLink href="/settings" class="nav-link">
+            ⚙ <span>Settings</span>
         </NavLink>
 
     </nav>

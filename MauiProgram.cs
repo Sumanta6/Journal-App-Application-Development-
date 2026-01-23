@@ -1,6 +1,10 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Journalix.Data;
+using Journalix.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
-namespace Final
+
+namespace Journalix
 {
     public static class MauiProgram
     {
@@ -15,9 +19,21 @@ namespace Final
                 });
 
             builder.Services.AddMauiBlazorWebView();
+            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "journalix.db");
+
+            builder.Services.AddDbContext<JournalDbContext>(options =>
+                options.UseSqlite($"Filename={dbPath}")
+            );
+            builder.Services.AddScoped<JournalService>();
+            builder.Services.AddDbContext<JournalDbContext>(options =>
+    options.UseSqlite($"Filename={dbPath}")
+);
+
+            builder.Services.AddScoped<JournalService>();
+
 
 #if DEBUG
-    		builder.Services.AddBlazorWebViewDeveloperTools();
+            builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
 #endif
 

@@ -1,0 +1,189 @@
+/* ======================================================
+   PAGE BACKGROUND
+   ====================================================== */
+.auth-wrapper[b-el0ss1st8q] {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f3f4f6; /* soft neutral white */
+}
+
+/* ======================================================
+   AUTH CARD
+   ====================================================== */
+.auth-card[b-el0ss1st8q] {
+    width: 380px;
+    background-color: #f9fafb; /* light grey card */
+    padding: 2.4rem 2.2rem;
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+/* ======================================================
+   ICON
+   ====================================================== */
+.auth-icon[b-el0ss1st8q] {
+    font-size: 2.6rem;
+    margin-bottom: 0.8rem;
+    color: #374151;
+}
+
+/* ======================================================
+   TITLE & SUBTITLE
+   ====================================================== */
+.auth-card h2[b-el0ss1st8q] {
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.35rem;
+}
+
+.subtitle[b-el0ss1st8q] {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 1.8rem;
+}
+
+/* ======================================================
+   INPUT GROUP
+   ====================================================== */
+.input-group[b-el0ss1st8q] {
+    text-align: left;
+    margin-bottom: 1.1rem;
+}
+
+    .input-group label[b-el0ss1st8q] {
+        font-size: 0.8rem;
+        color: #374151;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+/* ======================================================
+   PIN INPUT BOX
+   ====================================================== */
+.pin-box[b-el0ss1st8q] {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    /* Focus state */
+    .pin-box:focus-within[b-el0ss1st8q] {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ======================================================
+   PIN INPUT
+   ====================================================== */
+    .pin-box input[b-el0ss1st8q] {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 1rem;
+        color: #111827;
+        letter-spacing: 0.18em;
+    }
+
+/* ======================================================
+   EYE BUTTON (CUSTOM ONLY)
+   ====================================================== */
+.eye-btn[b-el0ss1st8q] {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.5rem;
+    color: #6b7280;
+    padding: 0;
+}
+
+    .eye-btn:hover[b-el0ss1st8q] {
+        color: #374151;
+    }
+
+    .eye-btn svg[b-el0ss1st8q] {
+        display: block;
+    }
+
+/* ======================================================
+   REMOVE BROWSER PASSWORD EYE (CRITICAL FIX)
+   ====================================================== */
+
+/* Edge / Chromium */
+input[type="password"][b-el0ss1st8q]::-ms-reveal,
+input[type="password"][b-el0ss1st8q]::-ms-clear {
+    display: none;
+}
+
+/* Chrome / WebKit */
+input[type="password"][b-el0ss1st8q]::-webkit-credentials-auto-fill-button,
+input[type="password"][b-el0ss1st8q]::-webkit-textfield-decoration-container {
+    display: none !important;
+    visibility: hidden;
+}
+
+/* General safeguard */
+input[type="password"][b-el0ss1st8q] {
+    appearance: none;
+}
+
+/* Ensure no pseudo-icons appear */
+.pin-box[b-el0ss1st8q]::before,
+.pin-box[b-el0ss1st8q]::after {
+    content: none !important;
+}
+
+/* ======================================================
+   ERROR MESSAGE
+   ====================================================== */
+.error-text[b-el0ss1st8q] {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* ======================================================
+   PRIMARY BUTTON
+   ====================================================== */
+.primary-btn[b-el0ss1st8q] {
+    width: 100%;
+    margin-top: 1.6rem;
+    padding: 0.85rem;
+    background-color: #1f2937; /* neutral dark */
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+    .primary-btn:hover[b-el0ss1st8q] {
+        background-color: #111827;
+    }
+
+/* ======================================================
+   FOOTER TEXT
+   ====================================================== */
+.footer-text[b-el0ss1st8q] {
+    margin-top: 1.8rem;
+    font-size: 0.75rem;
+    color: #6b7280;
+    line-height: 1.4;
+}

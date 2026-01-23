@@ -1,112 +1,189 @@
-/* Page background */
+/* ======================================================
+   PAGE BACKGROUND
+   ====================================================== */
 .auth-wrapper {
     min-height: 100vh;
-    background: linear-gradient(135deg, #fff7ed, #fff);
     display: flex;
-    flex-direction: column;
-    justify-content: center;
     align-items: center;
-}
-
-/* Card */
-.auth-card {
-    background: #ffffff;
-    width: 360px;
-    padding: 36px 32px;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-    text-align: center;
-}
-
-/* App title */
-.title {
-    font-size: 36px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    color: #111827;
-}
-
-/* Subtitle */
-.subtitle {
-    font-size: 14px;
-    color: #6b7280;
-    margin-bottom: 28px;
-}
-
-/* PIN heading */
-.pin-title {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 18px;
-    color: #111827;
-}
-
-/* PIN input container */
-.pin-inputs {
-    display: flex;
     justify-content: center;
-    gap: 12px;
-    margin-bottom: 28px;
+    background-color: #f3f4f6; /* soft neutral white */
 }
 
-/* PIN boxes */
-.pin-box {
-    width: 52px;
-    height: 60px;
-    border-radius: 14px;
-    border: 2px solid #e5e7eb;
-    font-size: 24px;
+/* ======================================================
+   AUTH CARD
+   ====================================================== */
+.auth-card {
+    width: 380px;
+    background-color: #f9fafb; /* light grey card */
+    padding: 2.4rem 2.2rem;
+    border-radius: 16px;
     text-align: center;
-    outline: none;
-    transition: all 0.2s ease;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+/* ======================================================
+   ICON
+   ====================================================== */
+.auth-icon {
+    font-size: 2.6rem;
+    margin-bottom: 0.8rem;
+    color: #374151;
+}
+
+/* ======================================================
+   TITLE & SUBTITLE
+   ====================================================== */
+.auth-card h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.35rem;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 1.8rem;
+}
+
+/* ======================================================
+   INPUT GROUP
+   ====================================================== */
+.input-group {
+    text-align: left;
+    margin-bottom: 1.1rem;
+}
+
+    .input-group label {
+        font-size: 0.8rem;
+        color: #374151;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+/* ======================================================
+   PIN INPUT BOX
+   ====================================================== */
+.pin-box {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
     /* Focus state */
-    .pin-box:focus {
-        border-color: #f59e0b;
-        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+    .pin-box:focus-within {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-/* Unlock button */
-.unlock-btn {
-    width: 100%;
-    padding: 14px;
-    border-radius: 14px;
-    border: none;
-    background: #f59e0b;
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.1s ease;
-}
-
-    /* Hover */
-    .unlock-btn:hover {
-        background: #d97706;
+    /* ======================================================
+   PIN INPUT
+   ====================================================== */
+    .pin-box input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 1rem;
+        color: #111827;
+        letter-spacing: 0.18em;
     }
 
-    /* Active press */
-    .unlock-btn:active {
-        transform: scale(0.98);
-    }
-
-/* Footer text */
-.footer-text {
-    margin-top: 22px;
-    font-size: 13px;
-    color: #6b7280;
-    text-align: center;
-}
-.toggle-pin {
+/* ======================================================
+   EYE BUTTON (CUSTOM ONLY)
+   ====================================================== */
+.eye-btn {
     background: none;
     border: none;
-    margin-bottom: 16px;
-    color: #6b7280;
-    font-size: 14px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.5rem;
+    color: #6b7280;
+    padding: 0;
 }
 
-    .toggle-pin:hover {
-        color: #111827;
+    .eye-btn:hover {
+        color: #374151;
     }
+
+    .eye-btn svg {
+        display: block;
+    }
+
+/* ======================================================
+   REMOVE BROWSER PASSWORD EYE (CRITICAL FIX)
+   ====================================================== */
+
+/* Edge / Chromium */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+/* Chrome / WebKit */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-textfield-decoration-container {
+    display: none !important;
+    visibility: hidden;
+}
+
+/* General safeguard */
+input[type="password"] {
+    appearance: none;
+}
+
+/* Ensure no pseudo-icons appear */
+.pin-box::before,
+.pin-box::after {
+    content: none !important;
+}
+
+/* ======================================================
+   ERROR MESSAGE
+   ====================================================== */
+.error-text {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* ======================================================
+   PRIMARY BUTTON
+   ====================================================== */
+.primary-btn {
+    width: 100%;
+    margin-top: 1.6rem;
+    padding: 0.85rem;
+    background-color: #1f2937; /* neutral dark */
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+    .primary-btn:hover {
+        background-color: #111827;
+    }
+
+/* ======================================================
+   FOOTER TEXT
+   ====================================================== */
+.footer-text {
+    margin-top: 1.8rem;
+    font-size: 0.75rem;
+    color: #6b7280;
+    line-height: 1.4;
+}

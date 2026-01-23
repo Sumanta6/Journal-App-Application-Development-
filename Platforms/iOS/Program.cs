@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace Final
+namespace Journalix
 {
     public class Program
     {

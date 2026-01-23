@@ -1,110 +1,217 @@
-.calendar-page {
-    padding: 2.5rem;
-    background: #faf7f2;
+﻿/* =========================
+   Layout
+========================= */
+
+.calendar-wrapper {
+    padding: 32px;
+    background: #fffaf3;
     min-height: 100vh;
 }
 
-/* Header */
-.calendar-header {
+.calendar-container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* =========================
+   Page Header
+========================= */
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+    .page-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .page-header p {
+        font-size: 14px;
+        color: #6b7280;
+        margin-top: 4px;
+    }
+
+/* =========================
+   Month Header Card
+========================= */
+
+.month-header {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px 22px;
+    border: 1px solid #e5e7eb;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.5rem;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
 }
 
-    .calendar-header h1 {
-        font-size: 1.8rem;
-        font-weight: 700;
+.month-info {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.month-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #eef2ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.month-info h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #111827;
+}
+
+.month-info span {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* =========================
+   Month Controls
+========================= */
+
+.month-controls {
+    display: flex;
+    gap: 10px;
+}
+
+    .month-controls button {
+        padding: 6px 14px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        cursor: pointer;
+        font-size: 13px;
+        color: #374151;
+        transition: all 0.2s ease;
     }
 
-.calendar-actions button {
-    margin-left: 0.5rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-    background: white;
-    cursor: pointer;
-}
+        .month-controls button:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
 
 .today-btn {
-    font-weight: 600;
+    font-weight: 500;
+    background: #eff6ff;
+    border-color: #bfdbfe;
 }
 
-/* Day names */
-.day-names {
+/* =========================
+   Weekdays Row
+========================= */
+
+.weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    text-align: center;
+    margin-bottom: 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: #888;
-    margin-bottom: 0.5rem;
+    color: #6b7280;
+    text-align: center;
 }
 
-/* Calendar grid */
+/* =========================
+   Calendar Grid
+========================= */
+
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 0.5rem;
+    gap: 14px;
 }
 
-.day {
-    aspect-ratio: 1 / 1;
-    border-radius: 14px;
-    background: #f3f3f3;
-    border: none;
+/* Base Day Cell */
+.day-box {
+    height: 76px;
+    border-radius: 18px;
+    background: #f9fafb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
     cursor: pointer;
-    position: relative;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-    .day:hover {
-        background: #eaeaea;
+    /* Hover */
+    .day-box:hover {
+        background: #eef2ff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0,0,0,0.06);
     }
 
-    .day.empty {
-        background: transparent;
+    /* Today */
+    .day-box.today {
+        background: #eff6ff;
+        border: 2px solid #2563eb;
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    /* Active (entry exists) */
+    .day-box.active {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+        /* Active + Hover */
+        .day-box.active:hover {
+            background: #d1fae5;
+        }
+
+    /* Inactive / outside month */
+    .day-box.inactive {
+        color: #9ca3af;
+        background: #f3f4f6;
         cursor: default;
     }
 
-    .day.today {
-        border: 2px solid #f59e0b;
-        background: #fff7ed;
+/* =========================
+   Streak Summary Cards
+========================= */
+
+.streak-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.streak-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s ease;
+}
+
+    .streak-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.06);
     }
 
-    .day.future {
-        opacity: 0.4;
-        cursor: not-allowed;
+    .streak-card span {
+        font-size: 13px;
+        color: #6b7280;
     }
 
-.date {
-    position: absolute;
-    top: 8px;
-    left: 10px;
-    font-weight: 600;
-}
-
-.plus {
-    position: absolute;
-    bottom: 8px;
-    right: 10px;
-    font-size: 1.2rem;
-    color: #f59e0b;
-}
-
-/* Legend */
-.legend {
-    margin-top: 2.5rem;
-    background: white;
-    padding: 1.5rem;
-    border-radius: 14px;
-}
-
-    .legend h3 {
-        margin-bottom: 1rem;
+    .streak-card h3 {
+        font-size: 26px;
+        margin: 6px 0;
+        color: #111827;
     }
-
-.legend-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    color: #666;
-}

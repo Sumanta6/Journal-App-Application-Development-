@@ -1,0 +1,168 @@
+.entries-wrapper {
+    padding: 32px;
+    background: #fffaf3;
+    min-height: 100vh;
+}
+
+.entries-container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Header */
+.entries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+    .entries-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+    .entries-header p {
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+.new-entry-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .new-entry-btn:hover {
+        background: #d97706;
+        transform: translateY(-2px);
+    }
+
+/* Entries */
+.entries-list {
+    display: grid;
+    gap: 16px;
+}
+
+.entry-card {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid #f1f5f9;
+    transition: all 0.2s ease;
+}
+
+    .entry-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+    }
+
+    .entry-card h3 {
+        font-size: 18px;
+        margin-bottom: 4px;
+    }
+
+    .entry-card span {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .entry-card p {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #374151;
+    }
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    font-size: 14px;
+}
+
+    .pagination button {
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .pagination button:hover:not(:disabled) {
+            background: #eef2ff;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+/* Empty */
+.empty-card {
+    background: white;
+    border-radius: 22px;
+    padding: 60px 24px;
+    text-align: center;
+    border: 1px solid #f1f5f9;
+}
+
+.empty-icon {
+    font-size: 48px;
+    opacity: 0.4;
+    margin-bottom: 16px;
+}
+
+.primary-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .primary-btn:hover {
+        background: #d97706;
+        transform: translateY(-2px);
+    }
+.entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.entry-actions {
+    display: flex;
+    gap: 10px;
+}
+
+    .entry-actions .action {
+        cursor: pointer;
+        font-size: 16px;
+        padding: 6px;
+        border-radius: 8px;
+        opacity: 0.6;
+        transition: all 0.2s ease;
+    }
+
+        .entry-actions .action:hover {
+            opacity: 1;
+            background: #f3f4f6;
+        }
+
+        .entry-actions .action.delete:hover {
+            color: #dc2626; /* red on hover */
+        }
+
+        .entry-actions .action.edit:hover {
+            color: #2563eb; /* blue on hover */
+        }
