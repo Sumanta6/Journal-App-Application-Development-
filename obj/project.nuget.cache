@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "qxLQtVIAXkw=",
+  "dgSpecHash": "TKRbZNdJwOE=",
   "success": true,
-  "projectFilePath": "C:\\Users\\cc\\source\\repos\\Journalix\\Journalix.csproj",
+  "projectFilePath": "C:\\Users\\cc\\Journal-App-Application-Development-\\Journalix.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\cc\\.nuget\\packages\\googlegson\\2.13.0.1\\googlegson.2.13.0.1.nupkg.sha512",
     "C:\\Users\\cc\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",

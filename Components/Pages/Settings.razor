@@ -1,4 +1,5 @@
 ﻿@page "/settings"
+@inject IJSRuntime JS
 
 <div class="settings-wrapper">
     <div class="settings-container">
@@ -12,7 +13,7 @@
         <!-- Appearance -->
         <div class="settings-card">
             <div class="card-header">
-                <span class="icon">☀</span>
+                <span class="icon">🎨</span>
                 <h3>Appearance</h3>
             </div>
 
@@ -22,8 +23,11 @@
                     <p>Switch between light and dark themes</p>
                 </div>
 
+                <!-- SAFE TOGGLE -->
                 <label class="switch">
-                    <input type="checkbox" />
+                    <input type="checkbox"
+                           checked="@IsDark"
+                           @onclick="ToggleTheme" />
                     <span class="slider"></span>
                 </label>
             </div>
@@ -38,21 +42,21 @@
 
             <div class="form-group">
                 <label>Current PIN</label>
-                <input type="password" placeholder="Enter current PIN" />
+                <input type="password" placeholder="Enter current PIN" disabled />
             </div>
 
             <div class="form-group">
                 <label>New PIN</label>
-                <input type="password" placeholder="Enter new PIN" />
+                <input type="password" placeholder="Enter new PIN" disabled />
             </div>
 
             <div class="form-group">
                 <label>Confirm New PIN</label>
-                <input type="password" placeholder="Confirm new PIN" />
+                <input type="password" placeholder="Confirm new PIN" disabled />
             </div>
 
-            <button class="primary-btn">
-                🔐 Change PIN
+            <button class="primary-btn" disabled>
+                🔐 Change PIN (Coming soon)
             </button>
         </div>
 
@@ -70,19 +74,52 @@
             <div class="date-row">
                 <div class="form-group">
                     <label>From Date</label>
-                    <input type="date" />
+                    <input type="date" disabled />
                 </div>
 
                 <div class="form-group">
                     <label>To Date</label>
-                    <input type="date" />
+                    <input type="date" disabled />
                 </div>
             </div>
 
-            <button class="primary-btn">
-                ⬇ Export to PDF
+            <button class="primary-btn" disabled>
+                ⬇ Export to PDF (Coming soon)
             </button>
         </div>
 
     </div>
 </div>
+
+@code {
+    private bool IsDark;
+    private bool _loaded;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_loaded)
+        {
+            _loaded = true;
+
+            var theme = await JS.InvokeAsync<string>(
+                "localStorage.getItem", "journalix-theme");
+
+            IsDark = theme == "dark";
+            StateHasChanged();
+        }
+    }
+
+    async Task ToggleTheme()
+    {
+        IsDark = !IsDark;
+
+        if (IsDark)
+        {
+            await JS.InvokeVoidAsync("setTheme", "dark");
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("setTheme", "light");
+        }
+    }
+}

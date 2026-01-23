@@ -86,3 +86,140 @@ h1:focus {
         padding-left: env(safe-area-inset-left);
     }
 }
+
+
+
+
+
+
+
+
+/* =========================
+   THEME VARIABLES
+========================= */
+
+/* LIGHT = DEFAULT */
+body.light-theme {
+    --bg-main: #f6f1e9;
+    --bg-panel: #fbf8f2;
+    --bg-soft: #f1ece2;
+    --bg-hover: #e6ded3;
+    --bg-active: #d8cfc2;
+    --text-main: #2e2e2e;
+    --text-muted: #7a6f5c;
+    --text-strong: #000;
+    --border-soft: #ddd4c8;
+}
+
+/* DARK */
+body.dark-theme {
+    --bg-main: #121212;
+    --bg-panel: #1e1e1e;
+    --bg-soft: #242424;
+    --bg-hover: #2a2a2a;
+    --bg-active: #333;
+    --text-main: #f1f1f1;
+    --text-muted: #b5b5b5;
+    --text-strong: #ffffff;
+    --border-soft: #333;
+}
+
+/* =========================
+   BASE
+========================= */
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Layout areas */
+.page,
+main,
+article,
+.content,
+.container,
+.container-fluid {
+    background: var(--bg-main);
+}
+
+/* =========================
+   PANELS / CARDS
+========================= */
+
+.card,
+.settings-card,
+.dashboard-card,
+.analytics-card,
+.recent-card,
+.stat-card {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-soft);
+}
+
+/* =========================
+   LINKS / NAV
+========================= */
+
+a {
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.nav-link {
+    color: var(--text-main);
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    display: block;
+    font-weight: 500;
+}
+
+    .nav-link:hover {
+        background: var(--bg-hover);
+    }
+
+    .nav-link.active {
+        background: var(--bg-active);
+        font-weight: 600;
+    }
+
+/* =========================
+   INPUTS
+========================= */
+
+input,
+textarea,
+select {
+    background: var(--bg-soft);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+}
+
+/* =========================
+   MUTED TEXT
+========================= */
+
+p,
+small,
+span {
+    color: var(--text-muted);
+}
+

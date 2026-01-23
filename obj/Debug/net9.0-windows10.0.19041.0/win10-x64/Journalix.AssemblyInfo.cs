@@ -18,7 +18,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Journalix")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+89f8054f70f292b64ad126647daf53b1bc03b78b")]
 [assembly: System.Reflection.AssemblyProductAttribute("Journalix")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Journalix")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

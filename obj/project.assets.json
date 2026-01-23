@@ -57136,11 +57136,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\cc\\source\\repos\\Journalix\\Journalix.csproj",
+      "projectUniqueName": "C:\\Users\\cc\\Journal-App-Application-Development-\\Journalix.csproj",
       "projectName": "Journalix",
-      "projectPath": "C:\\Users\\cc\\source\\repos\\Journalix\\Journalix.csproj",
+      "projectPath": "C:\\Users\\cc\\Journal-App-Application-Development-\\Journalix.csproj",
       "packagesPath": "C:\\Users\\cc\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\cc\\source\\repos\\Journalix\\obj\\",
+      "outputPath": "C:\\Users\\cc\\Journal-App-Application-Development-\\obj\\",
       "projectStyle": "PackageReference",
       "crossTargeting": true,
       "fallbackFolders": [

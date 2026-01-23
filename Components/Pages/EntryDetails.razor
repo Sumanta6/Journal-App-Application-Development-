@@ -1,0 +1,90 @@
+﻿@page "/entries/{Id:int}"
+
+@using Journalix.Services
+@using Journalix.Models
+@inject JournalService JournalService
+@inject NavigationManager Nav
+
+@if (Entry == null)
+{
+    <div class="entry-empty">Entry not found</div>
+}
+else
+{
+    <div class="entry-details entry-page">
+
+        <!-- Header Bar -->
+        <div class="entry-top-bar">
+            <button class="back-btn" @onclick="GoBack">←</button>
+
+            <div class="entry-actions">
+                <button class="edit-btn" @onclick="EditEntry">✏ Edit</button>
+                <button class="delete-btn" @onclick="DeleteEntry">🗑 Delete</button>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="entry-card">
+
+            <h1 class="entry-title">@Entry.Title</h1>
+            <div class="entry-date">
+<p>@Entry.CreatedAt.ToString("dddd, MMMM dd, yyyy")</p>
+            </div>
+
+            <!-- Mood -->
+            @if (!string.IsNullOrWhiteSpace(Entry.PrimaryMood))
+            {
+                <div class="entry-moods">
+                    <span class="mood-chip">@Entry.PrimaryMood</span>
+                </div>
+            }
+
+            <!-- Content -->
+            <div class="entry-content">
+                @((MarkupString)Entry.Content)
+            </div>
+
+            <div class="entry-divider"></div>
+
+            <!-- Meta -->
+            <div class="entry-meta">
+
+                @if (!string.IsNullOrWhiteSpace(Entry.Tags))
+                {
+                    <div class="tags">
+                        @foreach (var tag in Entry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="tag-chip">#@tag.Trim()</span>
+                        }
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Entry.Category))
+                {
+                    <div class="category">
+                        Category: <strong>@Entry.Category</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    JournalEntryViewModel? Entry;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Entry = await JournalService.GetEntryByIdAsync(Id);
+    }
+
+    void GoBack() => Nav.NavigateTo("/entries");
+    void EditEntry() => Nav.NavigateTo($"/write/{Id}");
+
+    async Task DeleteEntry()
+    {
+        await JournalService.DeleteEntryAsync(Id);
+        Nav.NavigateTo("/entries");
+    }
+}

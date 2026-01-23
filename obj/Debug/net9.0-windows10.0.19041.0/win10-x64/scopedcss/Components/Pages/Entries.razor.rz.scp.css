@@ -1,39 +1,55 @@
+/* ======================================================
+   PAGE LAYOUT
+====================================================== */
 .entries-wrapper[b-5aao1e16jz] {
-    padding: 32px;
+    display: flex;
+    justify-content: center;
+    padding: 32px 20px 80px;
     background: #fffaf3;
     min-height: 100vh;
 }
 
 .entries-container[b-5aao1e16jz] {
-    max-width: 1000px;
-    margin: auto;
+    width: 100%;
+    max-width: 980px;
 }
 
-/* Header */
+/* ======================================================
+   HEADER
+====================================================== */
 .entries-header[b-5aao1e16jz] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 26px;
+    margin-bottom: 28px;
 }
 
     .entries-header h1[b-5aao1e16jz] {
         font-size: 28px;
         font-weight: 600;
+        margin: 0;
+        color: #111827;
     }
 
     .entries-header p[b-5aao1e16jz] {
         font-size: 14px;
         color: #6b7280;
+        margin-top: 4px;
     }
 
+/* New Entry Button */
 .new-entry-btn[b-5aao1e16jz] {
     background: #f59e0b;
-    color: white;
+    color: #ffffff;
     border: none;
-    padding: 10px 16px;
-    border-radius: 12px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     transition: all 0.2s ease;
 }
 
@@ -42,55 +58,119 @@
         transform: translateY(-2px);
     }
 
-/* Entries */
+/* ======================================================
+   ENTRIES LIST
+====================================================== */
 .entries-list[b-5aao1e16jz] {
-    display: grid;
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
+/* ======================================================
+   ENTRY CARD (CLICKABLE, MODERN)
+====================================================== */
 .entry-card[b-5aao1e16jz] {
-    background: white;
-    border-radius: 18px;
-    padding: 20px;
-    border: 1px solid #f1f5f9;
-    transition: all 0.2s ease;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 22px 26px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
     .entry-card:hover[b-5aao1e16jz] {
         transform: translateY(-3px);
-        box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+        box-shadow: 0 16px 44px rgba(0,0,0,0.08);
     }
 
-    .entry-card h3[b-5aao1e16jz] {
-        font-size: 18px;
-        margin-bottom: 4px;
+/* ======================================================
+   CARD HEADER
+====================================================== */
+.entry-header-row[b-5aao1e16jz] {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+    .entry-header-row h3[b-5aao1e16jz] {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+        color: #111827;
     }
 
-    .entry-card span[b-5aao1e16jz] {
-        font-size: 12px;
-        color: #6b7280;
-    }
+.entry-sub[b-5aao1e16jz] {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #6b7280;
+}
 
-    .entry-card p[b-5aao1e16jz] {
-        margin-top: 10px;
-        font-size: 14px;
-        color: #374151;
-    }
+/* ======================================================
+   TAGS (RIGHT SIDE)
+====================================================== */
+.entry-tags[b-5aao1e16jz] {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 
-/* Pagination */
+.tag-chip[b-5aao1e16jz] {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ======================================================
+   PREVIEW CONTENT
+====================================================== */
+.entry-preview[b-5aao1e16jz] {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #374151;
+}
+
+/* ======================================================
+   FOOTER (MOODS)
+====================================================== */
+.entry-footer[b-5aao1e16jz] {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+}
+
+.mood-chip[b-5aao1e16jz] {
+    background: #eef6ff;
+    color: #1a73e8;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ======================================================
+   PAGINATION
+====================================================== */
 .pagination[b-5aao1e16jz] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 28px;
+    margin-top: 32px;
     font-size: 14px;
+    color: #374151;
 }
 
     .pagination button[b-5aao1e16jz] {
         padding: 8px 14px;
         border-radius: 10px;
         border: 1px solid #e5e7eb;
-        background: white;
+        background: #ffffff;
         cursor: pointer;
         transition: all 0.2s ease;
     }
@@ -104,27 +184,34 @@
             cursor: not-allowed;
         }
 
-/* Empty */
+/* ======================================================
+   EMPTY STATE
+====================================================== */
 .empty-card[b-5aao1e16jz] {
-    background: white;
-    border-radius: 22px;
-    padding: 60px 24px;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 64px 28px;
     text-align: center;
     border: 1px solid #f1f5f9;
 }
 
-.empty-icon[b-5aao1e16jz] {
-    font-size: 48px;
-    opacity: 0.4;
-    margin-bottom: 16px;
-}
+    .empty-card h3[b-5aao1e16jz] {
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .empty-card p[b-5aao1e16jz] {
+        color: #6b7280;
+        margin-bottom: 20px;
+    }
 
 .primary-btn[b-5aao1e16jz] {
     background: #f59e0b;
-    color: white;
+    color: #ffffff;
     border: none;
-    padding: 12px 20px;
+    padding: 12px 22px;
     border-radius: 14px;
+    font-size: 14px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -133,36 +220,19 @@
         background: #d97706;
         transform: translateY(-2px);
     }
-.entry-top[b-5aao1e16jz] {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-}
 
-.entry-actions[b-5aao1e16jz] {
-    display: flex;
-    gap: 10px;
-}
-
-    .entry-actions .action[b-5aao1e16jz] {
-        cursor: pointer;
-        font-size: 16px;
-        padding: 6px;
-        border-radius: 8px;
-        opacity: 0.6;
-        transition: all 0.2s ease;
+/* ======================================================
+   RESPONSIVE
+====================================================== */
+@media (max-width: 640px) {
+    .entry-header-row[b-5aao1e16jz] {
+        flex-direction: column;
+        gap: 10px;
     }
-
-        .entry-actions .action:hover[b-5aao1e16jz] {
-            opacity: 1;
-            background: #f3f4f6;
-        }
-
-        .entry-actions .action.delete:hover[b-5aao1e16jz] {
-            color: #dc2626; /* red on hover */
-        }
-
-        .entry-actions .action.edit:hover[b-5aao1e16jz] {
-            color: #2563eb; /* blue on hover */
-        }
+}
+.entry-preview[b-5aao1e16jz] {
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* max 2 lines */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}

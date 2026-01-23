@@ -1,7 +1,23 @@
-﻿namespace Journalix.Services
+﻿namespace Journalix.Services;
+
+public class AuthState
 {
-    public static class AuthState
+    public bool IsUnlocked { get; private set; }
+
+    private const string Pin = "1234";
+
+    public bool Unlock(string input)
     {
-        public static bool IsUnlocked { get; set; } = false;
+        if (input == Pin)
+        {
+            IsUnlocked = true;
+            return true;
+        }
+        return false;
+    }
+
+    public void Lock()
+    {
+        IsUnlocked = false;
     }
 }

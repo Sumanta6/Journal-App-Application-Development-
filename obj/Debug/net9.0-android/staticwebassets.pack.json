@@ -1,28 +1,32 @@
 {
   "Files": [
     {
-      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\obj\\Debug\\net9.0-android\\scopedcss\\bundle\\Journalix.styles.css",
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\obj\\Debug\\net9.0-android\\scopedcss\\bundle\\Journalix.styles.css",
       "PackagePath": "staticwebassets\\Journalix.styles.css"
     },
     {
-      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\css\\app.css",
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\css\\app.css",
       "PackagePath": "staticwebassets\\css\\app.css"
     },
     {
-      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
       "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css"
     },
     {
-      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
       "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
     },
     {
-      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\index.html",
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\index.html",
       "PackagePath": "staticwebassets\\index.html"
     },
     {
-      "Id": "C:\\Users\\cc\\source\\repos\\Journalix\\wwwroot\\js\\quill-editor.js",
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\js\\quill-editor.js",
       "PackagePath": "staticwebassets\\js\\quill-editor.js"
+    },
+    {
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\js\\theme.js",
+      "PackagePath": "staticwebassets\\js\\theme.js"
     },
     {
       "Id": "obj\\Debug\\net9.0-android\\staticwebassets\\msbuild.Journalix.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",

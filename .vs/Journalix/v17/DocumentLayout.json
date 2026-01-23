@@ -1,0 +1,185 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\cc\\Journal-App-Application-Development-\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\components\\pages\\settings.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:components\\pages\\settings.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\wwwroot\\js\\theme.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:wwwroot\\js\\theme.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\wwwroot\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:wwwroot\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\wwwroot\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:wwwroot\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\components\\layout\\mainlayout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:components\\layout\\mainlayout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\components\\pages\\entrydetails.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:components\\pages\\entrydetails.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\components\\pages\\auth.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:components\\pages\\auth.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\components\\pages\\home.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:components\\pages\\home.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|c:\\users\\cc\\journal-app-application-development-\\components\\services\\authstate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AA6268D1-A258-48C8-B07F-1B998B48F613}|Journalix.csproj|solutionrelative:components\\services\\authstate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "index.html",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\index.html",
+              "RelativeDocumentMoniker": "wwwroot\\index.html",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\index.html",
+              "RelativeToolTip": "wwwroot\\index.html",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAAB4AAAAhAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-01-23T15:30:57.689Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "EntryDetails.razor",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\EntryDetails.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\EntryDetails.razor",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\EntryDetails.razor",
+              "RelativeToolTip": "Components\\Pages\\EntryDetails.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-23T15:24:31.353Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "MainLayout.razor",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Layout\\MainLayout.razor",
+              "RelativeDocumentMoniker": "Components\\Layout\\MainLayout.razor",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Layout\\MainLayout.razor",
+              "RelativeToolTip": "Components\\Layout\\MainLayout.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-23T15:11:07.356Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Settings.razor",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\Settings.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\Settings.razor",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\Settings.razor",
+              "RelativeToolTip": "Components\\Pages\\Settings.razor",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAqwFwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-23T14:08:16.863Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Home.razor",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\Home.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\Home.razor",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\Home.razor",
+              "RelativeToolTip": "Components\\Pages\\Home.razor",
+              "ViewState": "AgIAAGcAAAAAAAAAAAAAAIIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-23T13:52:13.948Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Auth.razor",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\Auth.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\Auth.razor",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Pages\\Auth.razor",
+              "RelativeToolTip": "Components\\Pages\\Auth.razor",
+              "ViewState": "AgIAAB8AAAAAAAAAAADwvzEAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-23T13:09:24.215Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "AuthState.cs",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Services\\AuthState.cs",
+              "RelativeDocumentMoniker": "Components\\Services\\AuthState.cs",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\Components\\Services\\AuthState.cs",
+              "RelativeToolTip": "Components\\Services\\AuthState.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-23T13:08:02.381Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "MauiProgram.cs",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\MauiProgram.cs",
+              "RelativeDocumentMoniker": "MauiProgram.cs",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\MauiProgram.cs",
+              "RelativeToolTip": "MauiProgram.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwBcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-23T13:05:56.467Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "theme.js",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\js\\theme.js",
+              "RelativeDocumentMoniker": "wwwroot\\js\\theme.js",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\js\\theme.js",
+              "RelativeToolTip": "wwwroot\\js\\theme.js",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-01-23T12:53:50.709Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "app.css",
+              "DocumentMoniker": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\css\\app.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\app.css",
+              "ToolTip": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\css\\app.css",
+              "RelativeToolTip": "wwwroot\\css\\app.css",
+              "ViewState": "AgIAAK0AAAAAAAAAAADwv+AAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-01-23T12:52:40.294Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

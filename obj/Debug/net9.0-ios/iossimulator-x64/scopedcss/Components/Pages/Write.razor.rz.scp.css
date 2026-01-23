@@ -1,0 +1,113 @@
+.write-container[b-ppolniligu] {
+    max-width: 900px;
+    margin: auto;
+    padding: 32px;
+}
+
+.header h1[b-ppolniligu] {
+    font-weight: 700;
+}
+
+.header p[b-ppolniligu] {
+    color: #6b7280;
+}
+
+.section label[b-ppolniligu] {
+    font-weight: 600;
+}
+
+.title-input[b-ppolniligu] {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+}
+
+.card[b-ppolniligu] {
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    margin-top: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+}
+
+#editor[b-ppolniligu] {
+    height: 240px;
+}
+
+.group-title[b-ppolniligu] {
+    margin-top: 16px;
+    font-weight: 600;
+}
+
+.chip-group[b-ppolniligu] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chip[b-ppolniligu] {
+    border: 1px solid #d1d5db;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+    .chip.active[b-ppolniligu] {
+        background: #e0ecff;
+        border-color: #2563eb;
+    }
+
+    .chip.negative[b-ppolniligu] {
+        border-color: #fca5a5;
+    }
+
+.tag-input[b-ppolniligu] {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+}
+
+select[b-ppolniligu] {
+    width: 260px;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.actions[b-ppolniligu] {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.btn-primary[b-ppolniligu] {
+    background: #1e40af;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+}
+
+.btn-outline[b-ppolniligu] {
+    background: transparent;
+    border: 1px solid #d1d5db;
+    padding: 10px 18px;
+    border-radius: 10px;
+}
+
+.error[b-ppolniligu] {
+    color: #dc2626;
+    margin-top: 10px;
+}
+/* Write page background */
+.write-container[b-ppolniligu] {
+    background-color: #fffaf3; /* same tone */
+    min-height: 100vh;
+    padding: 32px;
+}

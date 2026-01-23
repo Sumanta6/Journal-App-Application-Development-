@@ -17,9 +17,11 @@ namespace Journalix
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
-
             builder.Services.AddMauiBlazorWebView();
             var dbPath = Path.Combine(FileSystem.AppDataDirectory, "journalix.db");
+
+            builder.Services.AddSingleton<AuthState>();
+
 
             builder.Services.AddDbContext<JournalDbContext>(options =>
                 options.UseSqlite($"Filename={dbPath}")

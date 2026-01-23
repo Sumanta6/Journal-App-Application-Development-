@@ -1,15 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Journalix.Models;
+using Journalix.Entities;
 
-namespace Journalix.Data
+namespace Journalix.Data;
+
+public class JournalDbContext : DbContext
 {
-    public class JournalDbContext : DbContext
-    {
-        public DbSet<JournalEntry> JournalEntries { get; set; }
+    public DbSet<JournalEntry> JournalEntries { get; set; } = null!;
 
-        public JournalDbContext(DbContextOptions<JournalDbContext> options)
-            : base(options)
-        {
-        }
-    }
+    public JournalDbContext(DbContextOptions<JournalDbContext> options)
+        : base(options) { }
 }
+

@@ -1,4 +1,9 @@
 ﻿@using System.Globalization
+@using Journalix.Services
+@using Journalix.Models
+@inject JournalService JournalService
+@inject NavigationManager Navigation
+
 
 <div class="top-row navbar navbar-dark">
     <div class="brand-area">
@@ -16,6 +21,14 @@
 
 <div class="nav-scrollable">
     <nav class="nav-menu">
+
+        <!-- 🔥 STREAK BADGE (ONLY IF STARTED) -->
+        @if (StreakStats?.CurrentStreak > 0)
+        {
+            <div class="nav-streak-badge">
+                🔥 @StreakStats.CurrentStreak day streak!
+            </div>
+        }
 
         <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
             🏠 <span>Home</span>
@@ -47,3 +60,31 @@
 
     </nav>
 </div>
+
+@code {
+    StreakStats? StreakStats;
+
+    protected override async Task OnInitializedAsync()
+    {
+        JournalService.StreakChanged += OnStreakChanged;
+        await LoadStreakAsync();
+    }
+
+    private async void OnStreakChanged()
+    {
+        await LoadStreakAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadStreakAsync()
+    {
+        StreakStats = await JournalService.GetStreakStatsAsync();
+    }
+
+    public void Dispose()
+    {
+        JournalService.StreakChanged -= OnStreakChanged;
+    }
+}
+
+

@@ -2,19 +2,20 @@
 @page "/write/{Id:int}"
 
 @using Journalix.Models
+@using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
 
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 @inject Journalix.Services.JournalService JournalService
 
-<EditForm Model="this">
+<EditForm Model="Entry">
     <div class="write-container">
 
         <!-- Header -->
         <div class="header">
             <h1>@(IsEditMode ? "Edit Journal Entry" : "New Journal Entry")</h1>
-            <p>@DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
+            <p>@Entry.Date.ToString("dddd, MMMM d, yyyy")</p>
         </div>
 
         <!-- Title -->
@@ -22,7 +23,7 @@
             <label>Title</label>
             <input class="title-input"
                    placeholder="Give your entry a title..."
-                   @bind="Title" />
+                   @bind="Entry.Title" />
         </div>
 
         <!-- Editor -->
@@ -30,41 +31,28 @@
             <div id="editor"></div>
         </div>
 
-        <!-- Mood Selector -->
+        <!-- Mood -->
         <div class="card">
             <h4>How are you feeling?</h4>
-            <small>Primary (required) · Secondary (up to 2)</small>
 
-            <p class="group-title">Positive</p>
+            <p class="group-title">Primary</p>
             <div class="chip-group">
-                @foreach (var mood in PositiveMoods)
+                @foreach (var mood in Moods)
                 {
                     <button type="button"
                             class="chip @(PrimaryMood == mood ? "active" : "")"
-                            @onclick="() => SelectPrimary(mood)">
+                            @onclick="() => PrimaryMood = mood">
                         @mood
                     </button>
                 }
             </div>
 
-            <p class="group-title">Neutral</p>
+            <p class="group-title">Secondary (max 2)</p>
             <div class="chip-group">
-                @foreach (var mood in NeutralMoods)
+                @foreach (var mood in Moods)
                 {
                     <button type="button"
                             class="chip @(SecondaryMoods.Contains(mood) ? "active" : "")"
-                            @onclick="() => ToggleSecondary(mood)">
-                        @mood
-                    </button>
-                }
-            </div>
-
-            <p class="group-title">Negative</p>
-            <div class="chip-group">
-                @foreach (var mood in NegativeMoods)
-                {
-                    <button type="button"
-                            class="chip negative @(SecondaryMoods.Contains(mood) ? "active" : "")"
                             @onclick="() => ToggleSecondary(mood)">
                         @mood
                     </button>
@@ -75,9 +63,8 @@
         <!-- Tags -->
         <div class="card">
             <h4>Tags</h4>
-
             <div class="chip-group">
-                @foreach (var tag in Tags)
+                @foreach (var tag in AllTags)
                 {
                     <button type="button"
                             class="chip @(SelectedTags.Contains(tag) ? "active" : "")"
@@ -90,18 +77,16 @@
 
         <!-- Category -->
         <div class="card">
-            <label>Category (Optional)</label>
-            <select @bind="Category">
+            <label>Category</label>
+            <select @bind="Entry.Category">
                 <option value="">Select a category</option>
-                <option>Personal</option>
-                <option>Work</option>
-                <option>Health</option>
-                <option>Travel</option>
-                <option>Reflection</option>
+                @foreach (var cat in Categories)
+                {
+                    <option value="@cat">@cat</option>
+                }
             </select>
         </div>
 
-        <!-- Error -->
         @if (!string.IsNullOrEmpty(Error))
         {
             <div class="error">@Error</div>
@@ -109,18 +94,9 @@
 
         <!-- Actions -->
         <div class="actions">
-            <button type="button"
-                    class="btn-outline"
-                    @onclick:preventDefault="true"
-                    @onclick="Cancel">
-                Cancel
-            </button>
-
-            <button type="button"
-                    class="btn-primary"
-                    @onclick:preventDefault="true"
-                    @onclick="Save">
-                @(IsEditMode ? "Update Entry" : "Save Entry")
+            <button type="button" @onclick="Cancel">Cancel</button>
+            <button type="button" @onclick="Save">
+                @(IsEditMode ? "Update" : "Save")
             </button>
         </div>
 
@@ -129,47 +105,101 @@
 
 @code {
     [Parameter] public int? Id { get; set; }
-
     bool IsEditMode => Id.HasValue;
 
-    string Title = "";
-    string Content = "";
-    string Error = "";
-    string Category = "";
+    JournalEntryViewModel Entry = new()
+    {
+        Date = DateTime.Today
+    };
 
+    string Error = "";
+
+    /* ============================
+       UI STATE
+    ============================ */
     string? PrimaryMood;
     List<string> SecondaryMoods = new();
     List<string> SelectedTags = new();
 
-    JournalEntry? ExistingEntry;
-
-    List<string> PositiveMoods = new() { "😊 Happy", "🎉 Excited", "😌 Relaxed", "🙏 Grateful", "💪 Confident" };
-    List<string> NeutralMoods = new() { "😐 Calm", "🤔 Thoughtful", "🧐 Curious", "💭 Nostalgic", "😶 Bored" };
-    List<string> NegativeMoods = new() { "😢 Sad", "😠 Angry", "😰 Stressed", "😔 Lonely", "😟 Anxious" };
-
-    List<string> Tags = new()
+    /* ============================
+       MOODS
+    ============================ */
+    List<string> Moods = new()
     {
-        "Health","Fitness","Self-care","Exercise","Meditation",
-        "Travel","Reading","Music","Reflection","Finance"
+        "😊 Happy","🎉 Excited","😌 Relaxed","🙏 Grateful","💪 Confident",
+        "😐 Calm","🤔 Thoughtful","🧐 Curious","💭 Nostalgic","😶 Bored",
+        "😢 Sad","😠 Angry","😰 Stressed","😔 Lonely","😟 Anxious"
     };
 
+    /* ============================
+       TAGS (EXPANDED)
+    ============================ */
+    List<string> AllTags = new()
+    {
+        // Life & Relationships
+        "Family","Friends","Relationships","Parenting",
+
+        // Work & Growth
+        "Work","Career","Studies","Personal Growth","Projects","Planning",
+
+        // Health & Wellness
+        "Health","Fitness","Self-care","Exercise","Meditation","Yoga",
+
+        // Leisure
+        "Hobbies","Travel","Nature","Reading","Writing",
+        "Cooking","Music","Shopping",
+
+        // Special Events
+        "Birthday","Holiday","Vacation","Celebration",
+
+        // Other
+        "Finance","Spirituality","Reflection","Goals","Dreams","Ideas"
+    };
+
+    /* ============================
+       CATEGORIES (EXPANDED)
+    ============================ */
+    List<string> Categories = new()
+    {
+        "Personal",
+        "Work",
+        "Health",
+        "Relationships",
+        "Goals",
+        "Gratitude",
+        "Dreams",
+        "Ideas",
+        "Travel",
+        "Reflection",
+        "Finance",
+        "Spirituality"
+    };
+
+    /* ============================
+       LIFECYCLE
+    ============================ */
     protected override async Task OnInitializedAsync()
     {
         if (IsEditMode)
         {
-            ExistingEntry = await JournalService.GetEntryByIdAsync(Id!.Value);
-            if (ExistingEntry == null)
+            var existing = await JournalService.GetEntryByIdAsync(Id!.Value);
+            if (existing == null)
             {
                 Nav.NavigateTo("/entries");
                 return;
             }
 
-            Title = ExistingEntry.Title;
-            Content = ExistingEntry.Content;
-            PrimaryMood = ExistingEntry.PrimaryMood;
-            SecondaryMoods = ExistingEntry.SecondaryMoods?.Split(',').ToList() ?? new();
-            SelectedTags = ExistingEntry.Tags?.Split(',').ToList() ?? new();
-            Category = ExistingEntry.Category ?? "";
+            Entry = existing;
+
+            PrimaryMood = Entry.PrimaryMood;
+
+            SecondaryMoods = string.IsNullOrWhiteSpace(Entry.SecondaryMoods)
+                ? new()
+                : Entry.SecondaryMoods.Split(',').ToList();
+
+            SelectedTags = string.IsNullOrWhiteSpace(Entry.Tags)
+                ? new()
+                : Entry.Tags.Split(',').ToList();
         }
     }
 
@@ -179,16 +209,14 @@
         {
             await JS.InvokeVoidAsync("quillEditor.init", "editor");
 
-            if (IsEditMode && !string.IsNullOrWhiteSpace(Content))
-            {
-                await JS.InvokeVoidAsync("quillEditor.setContent", Content);
-            }
+            if (!string.IsNullOrWhiteSpace(Entry.Content))
+                await JS.InvokeVoidAsync("quillEditor.setContent", Entry.Content);
         }
     }
 
-
-    void SelectPrimary(string mood) => PrimaryMood = mood;
-
+    /* ============================
+       HELPERS
+    ============================ */
     void ToggleSecondary(string mood)
     {
         if (SecondaryMoods.Contains(mood))
@@ -207,55 +235,34 @@
 
     async Task Save()
     {
-        try
-        {
-            Content = await JS.InvokeAsync<string>("quillEditor.getContent");
-        }
-        catch
-        {
-            Error = "Editor not ready. Please try again.";
-            return;
-        }
+        Entry.Content = await JS.InvokeAsync<string>("quillEditor.getContent");
 
-        if (string.IsNullOrWhiteSpace(Title))
+        if (string.IsNullOrWhiteSpace(Entry.Title))
         {
             Error = "Title is required";
             return;
         }
 
-        if (PrimaryMood == null)
+        if (string.IsNullOrWhiteSpace(PrimaryMood))
         {
             Error = "Please select a primary mood";
             return;
         }
 
-        if (IsEditMode && ExistingEntry != null)
-        {
-            ExistingEntry.Title = Title;
-            ExistingEntry.Content = Content;
-            ExistingEntry.PrimaryMood = PrimaryMood;
-            ExistingEntry.SecondaryMoods = string.Join(",", SecondaryMoods);
-            ExistingEntry.Tags = string.Join(",", SelectedTags);
-            ExistingEntry.Category = Category;
+        Entry.PrimaryMood = PrimaryMood!;
+        Entry.SecondaryMoods = string.Join(",", SecondaryMoods);
+        Entry.Tags = string.Join(",", SelectedTags);
 
-            await JournalService.UpdateEntryAsync(ExistingEntry);
+        if (IsEditMode)
+        {
+            await JournalService.UpdateEntryAsync(Entry);
         }
         else
         {
-            var entry = new JournalEntry
-            {
-                Title = Title,
-                Content = Content,
-                PrimaryMood = PrimaryMood,
-                SecondaryMoods = string.Join(",", SecondaryMoods),
-                Tags = string.Join(",", SelectedTags),
-                Category = Category
-            };
-
-            var success = await JournalService.SaveEntryAsync(entry);
+            var success = await JournalService.SaveEntryAsync(Entry);
             if (!success)
             {
-                Error = "You already wrote an entry today.";
+                Error = "You have already written a journal entry for today.";
                 return;
             }
         }
@@ -263,5 +270,5 @@
         Nav.NavigateTo("/entries", true);
     }
 
-    void Cancel() => Nav.NavigateTo("/entries", true);
+    void Cancel() => Nav.NavigateTo("/entries");
 }

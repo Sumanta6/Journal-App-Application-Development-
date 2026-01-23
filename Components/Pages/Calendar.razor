@@ -1,205 +1,137 @@
 ﻿@page "/calendar"
 
+@using Journalix.Services
+@inject JournalService JournalService
+@inject NavigationManager Nav
+
 <div class="calendar-wrapper">
-    <div class="calendar-container">
 
-        <!-- Page Header -->
-        <div class="page-header">
-            <h1>Calendar</h1>
-            <p>Your journaling activity over time</p>
+    <!-- Header -->
+    <div class="calendar-header">
+        <div class="calendar-header-left">
+            <h2>@CurrentMonth.ToString("MMMM yyyy")</h2>
+            <span class="entry-count">@EntryDates.Count entries this month</span>
         </div>
 
-        <!-- Month Header -->
-        <div class="month-header">
-            <div class="month-info">
-                <div class="month-icon">📅</div>
-                <div>
-                    <h2>@CurrentMonth.ToString("MMMM yyyy")</h2>
-                    <span>@MonthEntryCount entries this month</span>
-                </div>
-            </div>
-
-            <div class="month-controls">
-                <button @onclick="PrevMonth">‹</button>
-                <button class="today-btn" @onclick="GoToToday">Today</button>
-                <button @onclick="NextMonth">›</button>
-            </div>
+        <div class="calendar-header-actions">
+            <button class="nav-btn" @onclick="PrevMonth">‹</button>
+            <button class="today-btn" @onclick="GoToday">Today</button>
+            <button class="nav-btn" @onclick="NextMonth">›</button>
         </div>
-
-        <!-- Streak Summary (only meaningful when entries exist) -->
-        <div class="streak-summary">
-            <div class="streak-card">
-                <span>🔥 Current Streak</span>
-                <h3>@CurrentStreak</h3>
-                <small>days</small>
-            </div>
-
-            <div class="streak-card">
-                <span>🏆 Longest Streak</span>
-                <h3>@LongestStreak</h3>
-                <small>days</small>
-            </div>
-
-            <div class="streak-card">
-                <span>❌ Missed Days</span>
-                <h3>@MissedDays.Count</h3>
-                <small>last 30 days</small>
-            </div>
-        </div>
-
-        <!-- Weekdays -->
-        <div class="weekdays">
-            @foreach (var day in WeekDays)
+    </div>
+    <!-- Weekdays -->
+    <div class="calendar-weekdays">
+        @foreach (var d in WeekDays)
+        {
+            <div class="weekday">@d</div>
+        }
+    </div>
+    <!-- Grid -->
+    <div class="calendar-grid">
+        @foreach (var day in CalendarDays)
+        {
+            if (day == null)
             {
-                <span>@day</span>
-            }
-        </div>
-
-        <!-- Calendar Grid -->
-        <div class="calendar-grid">
-            @foreach (var day in CalendarDays)
-            {
-                <div class="day-box
-                         @(day.IsToday ? "today" : "")
-                         @(day.HasEntry ? "active" : "inactive")"
-                     title="@day.Date.ToString("dd MMM yyyy")">
-                    @day.Date.Day
-                </div>
-            }
-        </div>
-
-        <!-- Missed Days List -->
-        <div class="missed-section">
-            <h3>Missed Days (Last 30 Days)</h3>
-
-            @if (MissedDays.Count == 0)
-            {
-                <p class="empty-text">No missed days 🎉</p>
+                <div class="calendar-cell empty"></div>
             }
             else
             {
-                <div class="missed-list">
-                    @foreach (var d in MissedDays)
+                var date = day.Value.Date;
+                bool hasEntry = EntryDates.ContainsKey(date);
+                bool isToday = date == DateTime.Today;
+                bool isFuture = date > DateTime.Today;
+                bool isPast = date < DateTime.Today;
+
+                string classes = "calendar-cell";
+
+                if (hasEntry) classes += " has-entry clickable";
+                else if (isPast) classes += " past-hover";
+                else classes += " disabled";
+
+                if (isToday) classes += " today";
+
+                <div class="@classes"
+                     @onclick="hasEntry ? (() => OpenEntry(date)) : null">
+
+                    <span class="day-number">@date.Day</span>
+
+                    @if (hasEntry)
                     {
-                        <span class="missed-pill">@d.ToString("MMM dd")</span>
+                        <span class="entry-dot"></span>
                     }
                 </div>
             }
-        </div>
-
+        }
     </div>
+
+    <!-- Legend -->
+    <div class="calendar-legend">
+        <span><i class="legend has"></i> Has entry</span>
+        <span><i class="legend today"></i> Today</span>
+        <span><i class="legend empty"></i> No entry</span>
+    </div>
+
 </div>
 
 @code {
-    DateTime CurrentMonth = DateTime.Today;
+    DateTime CurrentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
 
-    List<string> WeekDays = new()
+    Dictionary<DateTime, int> EntryDates = new();
+    List<string> WeekDays = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+    List<DateTime?> CalendarDays = new();
+
+    protected override async Task OnInitializedAsync()
     {
-        "Sun","Mon","Tue","Wed","Thu","Fri","Sat"
-    };
-
-    List<CalendarDay> CalendarDays = new();
-    HashSet<DateTime> EntryDates = new(); // 🔑 one entry per day
-
-    int CurrentStreak;
-    int LongestStreak;
-    int MonthEntryCount;
-    List<DateTime> MissedDays = new();
-
-    protected override void OnInitialized()
-    {
-        LoadEntries();        // replace later with DB call
-        BuildCalendar();
-        CalculateStreaks();
+        await LoadMonth();
     }
 
-    void LoadEntries()
+    async Task LoadMonth()
     {
-        // 🔒 EMPTY SAFE — no entries yet
-        EntryDates.Clear();
+        EntryDates = await JournalService.GetEntryDatesForMonthAsync(
+            CurrentMonth.Year,
+            CurrentMonth.Month
+        );
 
-        // Example later:
-        // EntryDates.Add(DateTime.Today);
+        BuildCalendar();
     }
 
     void BuildCalendar()
     {
         CalendarDays.Clear();
 
-        var firstDay = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
-        var startDate = firstDay.AddDays(-(int)firstDay.DayOfWeek);
+        int start = (int)CurrentMonth.DayOfWeek;
+        int days = DateTime.DaysInMonth(CurrentMonth.Year, CurrentMonth.Month);
 
-        MonthEntryCount = EntryDates.Count(d =>
-            d.Month == CurrentMonth.Month && d.Year == CurrentMonth.Year);
+        for (int i = 0; i < start; i++)
+            CalendarDays.Add(null);
 
-        for (int i = 0; i < 42; i++)
-        {
-            var date = startDate.AddDays(i);
-
-            CalendarDays.Add(new CalendarDay
-            {
-                Date = date,
-                IsToday = date.Date == DateTime.Today,
-                HasEntry = EntryDates.Contains(date.Date)
-            });
-        }
+        for (int d = 1; d <= days; d++)
+            CalendarDays.Add(new DateTime(CurrentMonth.Year, CurrentMonth.Month, d));
     }
 
-    void CalculateStreaks()
-    {
-        CurrentStreak = 0;
-        LongestStreak = 0;
-        MissedDays.Clear();
-
-        int tempStreak = 0;
-
-        for (int i = 30; i >= 1; i--)
-        {
-            var date = DateTime.Today.AddDays(-i).Date;
-
-            if (EntryDates.Contains(date))
-            {
-                tempStreak++;
-                LongestStreak = Math.Max(LongestStreak, tempStreak);
-            }
-            else
-            {
-                MissedDays.Add(date);
-                tempStreak = 0;
-            }
-        }
-
-        // Current streak (from today backwards)
-        var checkDate = DateTime.Today;
-        while (EntryDates.Contains(checkDate))
-        {
-            CurrentStreak++;
-            checkDate = checkDate.AddDays(-1);
-        }
-    }
-
-    void PrevMonth()
+    async Task PrevMonth()
     {
         CurrentMonth = CurrentMonth.AddMonths(-1);
-        BuildCalendar();
+        await LoadMonth();
     }
 
-    void NextMonth()
+    async Task NextMonth()
     {
         CurrentMonth = CurrentMonth.AddMonths(1);
-        BuildCalendar();
+        await LoadMonth();
     }
 
-    void GoToToday()
+    async Task GoToday()
     {
-        CurrentMonth = DateTime.Today;
-        BuildCalendar();
+        CurrentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        await LoadMonth();
     }
 
-    class CalendarDay
+    void OpenEntry(DateTime date)
     {
-        public DateTime Date { get; set; }
-        public bool HasEntry { get; set; }
-        public bool IsToday { get; set; }
+        if (EntryDates.TryGetValue(date, out var entryId))
+        {
+            Nav.NavigateTo($"/entries/{entryId}");
+        }
     }
 }

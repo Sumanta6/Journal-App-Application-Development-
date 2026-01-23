@@ -1,128 +1,371 @@
 ﻿using Journalix.Data;
+using Journalix.Entities;
 using Journalix.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Text.RegularExpressions;
 
-namespace Journalix.Services
+namespace Journalix.Services;
+
+public class JournalService
 {
-    public class JournalService
+    private readonly JournalDbContext _db;
+
+    public JournalService(JournalDbContext db)
     {
-        private readonly JournalDbContext _db;
-
-        public JournalService(JournalDbContext db)
-        {
-            _db = db;
-            _db.Database.EnsureCreated();
-        }
-
-        // =========================
-        // CREATE (one entry per day)
-        // =========================
-        public async Task<bool> SaveEntryAsync(JournalEntry entry)
-        {
-            var today = DateTime.Today;
-
-            bool exists = await _db.JournalEntries
-                .AnyAsync(e => e.CreatedAt.Date == today);
-
-            if (exists)
-                return false;
-
-            entry.CreatedAt = DateTime.Now;
-
-            _db.JournalEntries.Add(entry);
-            await _db.SaveChangesAsync();
-
-            return true;
-        }
-
-        // =========================
-        // READ ALL (Entries page)
-        // =========================
-        public async Task<List<JournalEntry>> GetAllEntriesAsync()
-        {
-            return await _db.JournalEntries
-                .OrderByDescending(e => e.CreatedAt)
-                .ToListAsync();
-        }
-
-        // =========================
-        // SEARCH + FILTER (Search page)
-        // =========================
-        public async Task<List<JournalEntry>> SearchEntriesAsync(
-            string? searchText,
-            DateTime? fromDate,
-            DateTime? toDate,
-            string? category,
-            List<string> moods,
-            List<string> tags)
-        {
-            var query = _db.JournalEntries.AsQueryable();
-
-            // 🔍 Search title + content (HTML-safe)
-            if (!string.IsNullOrWhiteSpace(searchText))
-            {
-                string text = searchText.ToLower();
-                query = query.Where(e =>
-                    e.Title.ToLower().Contains(text) ||
-                    e.Content.ToLower().Contains(text)
-                );
-            }
-
-            // 📅 Date range
-            if (fromDate.HasValue)
-                query = query.Where(e => e.CreatedAt.Date >= fromDate.Value.Date);
-
-            if (toDate.HasValue)
-                query = query.Where(e => e.CreatedAt.Date <= toDate.Value.Date);
-
-            // 📂 Category
-            if (!string.IsNullOrWhiteSpace(category))
-                query = query.Where(e => e.Category == category);
-
-            // 🙂 Primary mood
-            if (moods.Any())
-                query = query.Where(e => moods.Contains(e.PrimaryMood));
-
-            // 🏷 Tags (comma-separated)
-            if (tags.Any())
-                query = query.Where(e =>
-                    e.Tags != null &&
-                    tags.Any(t => e.Tags.Contains(t))
-                );
-
-            return await query
-                .OrderByDescending(e => e.CreatedAt)
-                .ToListAsync();
-        }
-
-        // =========================
-        // READ ONE (Edit)
-        // =========================
-        public async Task<JournalEntry?> GetEntryByIdAsync(int id)
-        {
-            return await _db.JournalEntries.FindAsync(id);
-        }
-
-        // =========================
-        // UPDATE (Edit save)
-        // =========================
-        public async Task UpdateEntryAsync(JournalEntry entry)
-        {
-            _db.JournalEntries.Update(entry);
-            await _db.SaveChangesAsync();
-        }
-
-        // =========================
-        // DELETE
-        // =========================
-        public async Task DeleteEntryAsync(int id)
-        {
-            var entry = await _db.JournalEntries.FindAsync(id);
-            if (entry == null)
-                return;
-
-            _db.JournalEntries.Remove(entry);
-            await _db.SaveChangesAsync();
-        }
+        _db = db;
+        _db.Database.EnsureCreated();
     }
+
+    public event Action? StreakChanged;
+
+    // =========================
+    // CREATE
+    // =========================
+    public async Task<bool> SaveEntryAsync(JournalEntryViewModel model)
+    {
+        var today = DateTime.Today;
+
+        bool exists = await _db.JournalEntries
+            .AnyAsync(e => e.CreatedAt.Date == today);
+
+        if (exists)
+            return false;
+
+        var entity = new JournalEntry
+        {
+            Title = model.Title,
+            Content = model.Content,
+            Date = model.Date,
+            PrimaryMood = model.PrimaryMood,
+            SecondaryMoods = model.SecondaryMoods,
+            Tags = model.Tags,
+            Category = model.Category,
+            CreatedAt = DateTime.Now
+        };
+
+        _db.JournalEntries.Add(entity);
+        await _db.SaveChangesAsync();
+
+        StreakChanged?.Invoke();
+        return true;
+    }
+
+    // =========================
+    // READ ALL (PREVIEW = PLAIN TEXT)
+    // =========================
+    public async Task<List<JournalEntryDisplayModel>> GetAllEntriesAsync()
+    {
+        return await _db.JournalEntries
+            .AsNoTracking()
+            .OrderByDescending(e => e.CreatedAt)
+            .Select(e => new JournalEntryDisplayModel
+            {
+                Id = e.Id,
+                Title = e.Title,
+                Preview = BuildPreview(e.Content),
+                DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
+                MoodEmoji = e.PrimaryMood ?? "—",
+                Category = e.Category
+            })
+            .ToListAsync();
+    }
+    private static string BuildPreview(string? html, int maxLength = 120)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+            return string.Empty;
+
+        // 1. Remove HTML tags
+        var text = System.Text.RegularExpressions.Regex
+            .Replace(html, "<.*?>", string.Empty)
+            .Trim();
+
+        // 2. Limit length
+        if (text.Length <= maxLength)
+            return text;
+
+        return text.Substring(0, maxLength) + "…";
+    }
+
+
+    // =========================
+    // SEARCH + FILTER
+    // =========================
+    public async Task<List<JournalEntryDisplayModel>> SearchEntriesAsync(
+        string? searchText,
+        DateTime? fromDate,
+        DateTime? toDate,
+        string? category,
+        List<string> moods,
+        List<string> tags)
+    {
+        var query = _db.JournalEntries.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchText))
+            query = query.Where(e =>
+                e.Title.Contains(searchText) ||
+                e.Content.Contains(searchText));
+
+        if (fromDate.HasValue)
+            query = query.Where(e => e.CreatedAt.Date >= fromDate.Value.Date);
+
+        if (toDate.HasValue)
+            query = query.Where(e => e.CreatedAt.Date <= toDate.Value.Date);
+
+        if (!string.IsNullOrWhiteSpace(category))
+            query = query.Where(e => e.Category == category);
+
+        if (moods.Any())
+            query = query.Where(e => e.PrimaryMood != null && moods.Contains(e.PrimaryMood));
+
+        if (tags.Any())
+            query = query.Where(e =>
+                !string.IsNullOrWhiteSpace(e.Tags) &&
+                tags.Any(t => e.Tags.Contains(t)));
+
+        return await query
+            .OrderByDescending(e => e.CreatedAt)
+            .Select(e => new JournalEntryDisplayModel
+            {
+                Id = e.Id,
+                Title = e.Title,
+                Preview = BuildPreview(e.Content),
+                DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
+                MoodEmoji = e.PrimaryMood ?? "—",
+                Category = e.Category
+            })
+            .ToListAsync();
+    }
+
+    // =========================
+    // READ ONE (FULL HTML)
+    // =========================
+    public async Task<JournalEntryViewModel?> GetEntryByIdAsync(int id)
+    {
+        var entity = await _db.JournalEntries.FindAsync(id);
+        if (entity == null) return null;
+
+        return new JournalEntryViewModel
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Content = entity.Content ?? "",
+            CreatedAt = entity.CreatedAt,   // ✅ FIX
+            PrimaryMood = entity.PrimaryMood,
+            SecondaryMoods = entity.SecondaryMoods,
+            Tags = entity.Tags,
+            Category = entity.Category
+        };
+    }
+
+
+    // =========================
+    // UPDATE
+    // =========================
+    public async Task UpdateEntryAsync(JournalEntryViewModel model)
+    {
+        var entity = await _db.JournalEntries.FindAsync(model.Id);
+        if (entity == null) return;
+
+        entity.Title = model.Title;
+        entity.Content = model.Content;
+        entity.Date = model.Date;
+        entity.PrimaryMood = model.PrimaryMood;
+        entity.SecondaryMoods = model.SecondaryMoods;
+        entity.Tags = model.Tags;
+        entity.Category = model.Category;
+
+        await _db.SaveChangesAsync();
+        StreakChanged?.Invoke();
+    }
+
+    // =========================
+    // DELETE
+    // =========================
+    public async Task DeleteEntryAsync(int id)
+    {
+        var entity = await _db.JournalEntries.FindAsync(id);
+        if (entity == null) return;
+
+        _db.JournalEntries.Remove(entity);
+        await _db.SaveChangesAsync();
+
+        StreakChanged?.Invoke();
+    }
+
+    // =========================
+    // STREAK TRACKING
+    // =========================
+    public async Task<StreakStats> GetStreakStatsAsync()
+    {
+        var dates = await _db.JournalEntries
+            .AsNoTracking()
+            .Select(e => e.CreatedAt.Date)
+            .Distinct()
+            .OrderBy(d => d)
+            .ToListAsync();
+
+        if (!dates.Any()) return new StreakStats();
+
+        int longest = 1, temp = 1;
+
+        for (int i = 1; i < dates.Count; i++)
+        {
+            if ((dates[i] - dates[i - 1]).Days == 1)
+            {
+                temp++;
+                longest = Math.Max(longest, temp);
+            }
+            else temp = 1;
+        }
+
+        int current = 1;
+        var today = DateTime.Today;
+        var last = dates.Last();
+
+        if ((today - last).Days > 1)
+            current = 0;
+        else
+        {
+            for (int i = dates.Count - 1; i > 0; i--)
+            {
+                if ((dates[i] - dates[i - 1]).Days == 1) current++;
+                else break;
+            }
+        }
+
+        return new StreakStats
+        {
+            CurrentStreak = current,
+            LongestStreak = longest,
+            MissedDays = ((today - dates.First()).Days + 1) - dates.Count
+        };
+    }
+
+    // =========================
+    // ANALYTICS
+    // =========================
+
+    public async Task<string?> GetMostFrequentMoodAsync()
+    {
+        return await _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => !string.IsNullOrWhiteSpace(e.PrimaryMood))
+            .GroupBy(e => e.PrimaryMood!)
+            .OrderByDescending(g => g.Count())
+            .Select(g => g.Key)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<List<MoodStat>> GetMoodDistributionAsync()
+    {
+        return await _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => !string.IsNullOrWhiteSpace(e.PrimaryMood))
+            .GroupBy(e => e.PrimaryMood!)
+            .Select(g => new MoodStat
+            {
+                Mood = g.Key,
+                Count = g.Count()
+            })
+            .OrderByDescending(m => m.Count)
+            .ToListAsync();
+    }
+
+    public async Task<List<TagStat>> GetTopTagsAsync()
+    {
+        var entries = await _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => !string.IsNullOrWhiteSpace(e.Tags))
+            .Select(e => e.Tags!)
+            .ToListAsync();
+
+        return entries
+            .SelectMany(tags => tags.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            .Select(tag => tag.Trim())
+            .GroupBy(tag => tag)
+            .Select(g => new TagStat
+            {
+                Tag = g.Key,
+                Count = g.Count()
+            })
+            .OrderByDescending(t => t.Count)
+            .Take(5)
+            .ToList();
+    }
+
+    public async Task<List<WritingStat>> GetWritingActivityAsync()
+    {
+        var data = await _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => !string.IsNullOrWhiteSpace(e.Content))
+            .Select(e => new
+            {
+                Date = e.CreatedAt.Date,
+                Content = e.Content!
+            })
+            .ToListAsync();
+
+        return data
+            .GroupBy(e => e.Date)
+            .Select(g => new WritingStat
+            {
+                Date = g.Key,
+                WordCount = g.Sum(e =>
+                    e.Content.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length)
+            })
+            .OrderBy(w => w.Date)
+            .ToList();
+    }
+
+    // =========================
+    // HELPERS
+    // =========================
+    private static string BuildPreview(string? html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+            return "";
+
+        var text = Regex.Replace(html, "<.*?>", string.Empty);
+        return text.Length > 150 ? text.Substring(0, 150) + "…" : text;
+    }
+    // =========================
+    // CALENDAR SUPPORT
+    // =========================
+    public async Task<Dictionary<DateTime, int>> GetEntryDatesAsync()
+    {
+        var entries = await _db.JournalEntries
+            .AsNoTracking()
+            .Select(e => new
+            {
+                Date = e.CreatedAt.Date,
+                e.Id
+            })
+            .ToListAsync();
+
+        return entries
+            .GroupBy(e => e.Date)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(x => x.Id).First().Id
+            );
+    }
+    // =========================
+    // CALENDAR SUPPORT
+    // =========================
+
+    public async Task<Dictionary<DateTime, int>> GetEntryDatesForMonthAsync(int year, int month)
+    {
+        return await _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => e.CreatedAt.Year == year && e.CreatedAt.Month == month)
+            .GroupBy(e => e.CreatedAt.Date)
+            .Select(g => new
+            {
+                Date = g.Key,
+                EntryId = g.Max(e => e.Id)
+            })
+            .ToDictionaryAsync(x => x.Date, x => x.EntryId);
+    }
+
 }

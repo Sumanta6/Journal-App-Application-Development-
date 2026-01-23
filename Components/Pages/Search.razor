@@ -1,5 +1,6 @@
 ﻿@page "/search"
 
+@using Journalix.Models
 @inject NavigationManager Nav
 @inject Journalix.Services.JournalService JournalService
 
@@ -12,7 +13,7 @@
             <p>Find your journal entries by keyword or filters</p>
         </div>
 
-        <!-- Search bar -->
+        <!-- Search Bar -->
         <div class="search-bar">
             <input placeholder="Search by title or content..."
                    value="@SearchText"
@@ -42,7 +43,7 @@
                     }
                 </div>
 
-                <!-- Date range -->
+                <!-- Date Range -->
                 <div class="filter-row">
                     <div>
                         <label>From Date</label>
@@ -78,7 +79,8 @@
                     <div class="chip-group">
                         @foreach (var mood in Moods)
                         {
-                            <button class="chip @(SelectedMoods.Contains(mood) ? "active" : "")"
+                            <button type="button"
+                                    class="chip @(SelectedMoods.Contains(mood) ? "active" : "")"
                                     @onclick="() => ToggleMood(mood)">
                                 @mood
                             </button>
@@ -92,7 +94,8 @@
                     <div class="chip-group">
                         @foreach (var tag in Tags)
                         {
-                            <button class="chip tag @(SelectedTags.Contains(tag) ? "active" : "")"
+                            <button type="button"
+                                    class="chip tag @(SelectedTags.Contains(tag) ? "active" : "")"
                                     @onclick="() => ToggleTag(tag)">
                                 #@tag
                             </button>
@@ -123,31 +126,26 @@
                 <div class="entries-list">
                     @foreach (var entry in Results)
                     {
-                        <div class="entry-card">
+                        <div class="entry-card clickable"
+                             @onclick="() => OpenEntry(entry.Id)">
 
-                            <div class="entry-header">
-                                <h3>@entry.Title</h3>
-
-                                <button class="edit-link"
-                                        @onclick="() => EditEntry(entry.Id)">
-                                    ✏ Edit
-                                </button>
-                            </div>
-
-                            <span class="entry-date">
-                                @entry.CreatedAt.ToString("dddd, MMM dd yyyy")
-                            </span>
+                            <h3>@entry.Title</h3>
+                            <span class="entry-date">@entry.DateText</span>
 
                             <div class="entry-excerpt">
-                                @((MarkupString)(
-                                                    entry.Content.Length > 200
-                                                    ? entry.Content.Substring(0, 200) + "..."
-                                                    : entry.Content
-                                                    ))
-                </div>
+                                @((MarkupString)entry.Preview)
+                            </div>
+
+                            <div class="entry-meta">
+                                <span class="mood">@entry.MoodEmoji</span>
+                                @if (!string.IsNullOrWhiteSpace(entry.Category))
+                                {
+                                    <span class="category">@entry.Category</span>
+                                }
+                            </div>
 
                         </div>
-                        }
+                    }
                 </div>
             }
         }
@@ -156,12 +154,10 @@
 </div>
 
 @code {
-    // 🔎 Search state
     string SearchText = "";
     bool ShowFilters = false;
     bool HasSearched = false;
 
-    // Filters
     DateTime? FromDate;
     DateTime? ToDate;
     string Category = "";
@@ -169,14 +165,11 @@
     List<string> SelectedMoods = new();
     List<string> SelectedTags = new();
 
-    // Results
-    List<Journalix.Models.JournalEntry> Results = new();
+    List<JournalEntryDisplayModel> Results = new();
 
-    // Display helpers
     string? FromDateString => FromDate?.ToString("yyyy-MM-dd");
     string? ToDateString => ToDate?.ToString("yyyy-MM-dd");
 
-    // Static data
     List<string> Moods = new()
     {
         "😊 Happy","🎉 Excited","😌 Relaxed","🙏 Grateful","💪 Confident",
@@ -193,11 +186,10 @@
     int ActiveFilterCount =>
         (FromDate.HasValue ? 1 : 0) +
         (ToDate.HasValue ? 1 : 0) +
-        (!string.IsNullOrEmpty(Category) ? 1 : 0) +
+        (!string.IsNullOrWhiteSpace(Category) ? 1 : 0) +
         SelectedMoods.Count +
         SelectedTags.Count;
 
-    // 🔁 Events
     async Task OnSearchInput(ChangeEventArgs e)
     {
         SearchText = e.Value?.ToString() ?? "";
@@ -212,23 +204,21 @@
         await RunSearch();
     }
 
-    async Task OnCategoryChanged(ChangeEventArgs e)
+    async Task RunSearch()
     {
-        Category = e.Value?.ToString() ?? "";
-        await RunSearch();
+        HasSearched = true;
+
+        Results = await JournalService.SearchEntriesAsync(
+            SearchText,
+            FromDate,
+            ToDate,
+            Category,
+            SelectedMoods,
+            SelectedTags
+        );
     }
 
-    async Task OnFromDateChanged(ChangeEventArgs e)
-    {
-        FromDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
-        await RunSearch();
-    }
-
-    async Task OnToDateChanged(ChangeEventArgs e)
-    {
-        ToDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
-        await RunSearch();
-    }
+    void ToggleFilters() => ShowFilters = !ShowFilters;
 
     async Task ToggleMood(string mood)
     {
@@ -258,29 +248,30 @@
         Category = "";
         SelectedMoods.Clear();
         SelectedTags.Clear();
-
         Results.Clear();
         HasSearched = false;
     }
 
-    void ToggleFilters() => ShowFilters = !ShowFilters;
-
-    async Task RunSearch()
+    async Task OnCategoryChanged(ChangeEventArgs e)
     {
-        HasSearched = true;
-
-        Results = await JournalService.SearchEntriesAsync(
-            SearchText,
-            FromDate,
-            ToDate,
-            Category,
-            SelectedMoods,
-            SelectedTags
-        );
+        Category = e.Value?.ToString() ?? "";
+        await RunSearch();
     }
 
-    void EditEntry(int id)
+    async Task OnFromDateChanged(ChangeEventArgs e)
     {
-        Nav.NavigateTo($"/write/{id}");
+        FromDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
+        await RunSearch();
+    }
+
+    async Task OnToDateChanged(ChangeEventArgs e)
+    {
+        ToDate = DateTime.TryParse(e.Value?.ToString(), out var d) ? d : null;
+        await RunSearch();
+    }
+
+    void OpenEntry(int id)
+    {
+        Nav.NavigateTo($"/entries/{id}");
     }
 }

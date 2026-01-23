@@ -1,12 +1,12 @@
 ﻿@page "/entries"
 
+@using Journalix.Models
 @inject NavigationManager Nav
 @inject Journalix.Services.JournalService JournalService
 
 <div class="entries-wrapper">
     <div class="entries-container">
 
-        <!-- Header -->
         <div class="entries-header">
             <div>
                 <h1>Journal Entries</h1>
@@ -18,147 +18,93 @@
             </button>
         </div>
 
-        <!-- Empty State -->
         @if (TotalEntries == 0)
         {
             <div class="empty-card">
-                <div class="empty-icon">📄</div>
                 <h3>No entries yet</h3>
                 <p>Start journaling to see your entries here</p>
-
-                <button class="primary-btn" @onclick="GoToWrite">
-                    Write your first entry
-                </button>
+                <button @onclick="GoToWrite">Write your first entry</button>
             </div>
         }
         else
         {
-            <!-- Entries List -->
             <div class="entries-list">
                 @foreach (var entry in PagedEntries)
                 {
-                    <div class="entry-card">
+                    <div class="entry-card modern"
+                         @onclick="() => OpenDetails(entry.Id)">
 
                         <!-- Top row -->
-                        <div class="entry-top">
+                        <div class="entry-header-row">
                             <div>
-                                <h3 class="entry-title">@entry.Title</h3>
-                                <span class="entry-date">
-                                    @entry.CreatedAt.ToString("dddd, MMM dd yyyy")
-                                </span>
+                                <h3>@entry.Title</h3>
+                                <div class="entry-sub">
+                                    <span>📅 @entry.DateText</span>
+                                </div>
                             </div>
 
-                            <!-- Actions (right aligned) -->
-                            <div class="entry-actions">
-                                <span class="action edit"
-                                      title="Edit entry"
-                                      @onclick="() => EditEntry(entry.Id)">
-                                    ✏
-                                </span>
-
-                                <span class="action delete"
-                                      title="Delete entry"
-                                      @onclick="() => DeleteEntry(entry.Id)">
-                                    🗑
-                                </span>
-                            </div>
+                            <!-- Tags right -->
+                            @if (!string.IsNullOrWhiteSpace(entry.Category))
+                            {
+                                <div class="entry-tags">
+                                    <span class="tag-chip">@entry.Category</span>
+                                </div>
+                            }
                         </div>
 
-                        <!-- Content preview -->
-                        <div class="entry-excerpt">
-                            @((MarkupString)(
-                                                entry.Content.Length > 200
-                                                ? entry.Content.Substring(0, 200) + "..."
-                                                : entry.Content
-                                                ))
-                </div>
+                        <!-- Preview -->
+                        <div class="entry-preview">
+                            @entry.Preview
+                        </div>
+
+                        <!-- Bottom row -->
+                        <div class="entry-footer">
+                            <span class="mood-chip">@entry.MoodEmoji</span>
+                        </div>
 
                     </div>
-                        }
+                }
             </div>
 
-            <!-- Pagination -->
             <div class="pagination">
-                <button @onclick="PrevPage" disabled="@IsFirstPage">
-                    ← Previous
-                </button>
-
-                <span>
-                    Page @CurrentPage of @TotalPages
-                </span>
-
-                <button @onclick="NextPage" disabled="@IsLastPage">
-                    Next →
-                </button>
+                <button disabled="@IsFirstPage" @onclick="PrevPage">← Previous</button>
+                <span>Page @CurrentPage of @TotalPages</span>
+                <button disabled="@IsLastPage" @onclick="NextPage">Next →</button>
             </div>
         }
-
     </div>
 </div>
 
 @code {
-    // 🔹 Pagination
     private const int PageSize = 5;
     private int CurrentPage = 1;
 
-    // 🔹 Entries from database
-    private List<Journalix.Models.JournalEntry> JournalEntries = new();
+    private List<JournalEntryDisplayModel> EntryList = new();
 
-    private int TotalEntries => JournalEntries.Count;
+    private int TotalEntries => EntryList.Count;
 
     private int TotalPages =>
-        TotalEntries == 0
-            ? 1
-            : (int)Math.Ceiling((double)TotalEntries / PageSize);
+        TotalEntries == 0 ? 1 :
+        (int)Math.Ceiling((double)TotalEntries / PageSize);
 
     private bool IsFirstPage => CurrentPage == 1;
     private bool IsLastPage => CurrentPage >= TotalPages;
 
-    private List<Journalix.Models.JournalEntry> PagedEntries =>
-        JournalEntries
-            .OrderByDescending(e => e.CreatedAt)
+    private List<JournalEntryDisplayModel> PagedEntries =>
+        EntryList
             .Skip((CurrentPage - 1) * PageSize)
             .Take(PageSize)
             .ToList();
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadEntries();
+        EntryList = await JournalService.GetAllEntriesAsync();
     }
 
-    private async Task LoadEntries()
-    {
-        JournalEntries = await JournalService.GetAllEntriesAsync();
-    }
+    void PrevPage() => CurrentPage--;
+    void NextPage() => CurrentPage++;
 
-    private void PrevPage()
-    {
-        if (!IsFirstPage)
-            CurrentPage--;
-    }
+    void GoToWrite() => Nav.NavigateTo("/write");
 
-    private void NextPage()
-    {
-        if (!IsLastPage)
-            CurrentPage++;
-    }
-
-    private void GoToWrite()
-    {
-        Nav.NavigateTo("/write");
-    }
-
-    private void EditEntry(int id)
-    {
-        Nav.NavigateTo($"/write/{id}");
-    }
-
-    private async Task DeleteEntry(int id)
-    {
-        await JournalService.DeleteEntryAsync(id);
-        await LoadEntries();
-
-        if (CurrentPage > TotalPages)
-            CurrentPage = TotalPages;
-    }
+    void OpenDetails(int id) => Nav.NavigateTo($"/entries/{id}");
 }

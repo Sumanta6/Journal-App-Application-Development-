@@ -1,217 +1,217 @@
 ﻿/* =========================
-   Layout
-========================= */
-
-.calendar-wrapper {
-    padding: 32px;
-    background: #fffaf3;
-    min-height: 100vh;
-}
-
-.calendar-container {
-    max-width: 1100px;
-    margin: auto;
-}
-
-/* =========================
-   Page Header
-========================= */
-
-.page-header {
-    margin-bottom: 24px;
-}
-
-    .page-header h1 {
-        font-size: 28px;
-        font-weight: 600;
-        color: #111827;
-    }
-
-    .page-header p {
-        font-size: 14px;
-        color: #6b7280;
-        margin-top: 4px;
-    }
-
-/* =========================
-   Month Header Card
-========================= */
-
-.month-header {
-    background: #ffffff;
-    border-radius: 20px;
-    padding: 20px 22px;
-    border: 1px solid #e5e7eb;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 28px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-}
-
-.month-info {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-}
-
-.month-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #eef2ff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-}
-
-.month-info h2 {
-    font-size: 20px;
-    margin: 0;
-    color: #111827;
-}
-
-.month-info span {
-    font-size: 13px;
-    color: #6b7280;
-}
-
-/* =========================
-   Month Controls
-========================= */
-
-.month-controls {
-    display: flex;
-    gap: 10px;
-}
-
-    .month-controls button {
-        padding: 6px 14px;
-        border-radius: 10px;
-        border: 1px solid #d1d5db;
-        background: #ffffff;
-        cursor: pointer;
-        font-size: 13px;
-        color: #374151;
-        transition: all 0.2s ease;
-    }
-
-        .month-controls button:hover {
-            background: #f3f4f6;
-            transform: translateY(-1px);
-        }
-
-.today-btn {
-    font-weight: 500;
-    background: #eff6ff;
-    border-color: #bfdbfe;
-}
-
-/* =========================
-   Weekdays Row
-========================= */
-
-.weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    margin-bottom: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #6b7280;
-    text-align: center;
-}
-
-/* =========================
    Calendar Grid
 ========================= */
 
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 14px;
+    gap: 18px;
 }
-
-/* Base Day Cell */
-.day-box {
-    height: 76px;
-    border-radius: 18px;
-    background: #f9fafb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-    /* Hover */
-    .day-box:hover {
-        background: #eef2ff;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 14px rgba(0,0,0,0.06);
-    }
-
-    /* Today */
-    .day-box.today {
-        background: #eff6ff;
-        border: 2px solid #2563eb;
-        color: #1e3a8a;
-        font-weight: 600;
-    }
-
-    /* Active (entry exists) */
-    .day-box.active {
-        background: #ecfdf5;
-        color: #065f46;
-        border: 1px solid #a7f3d0;
-    }
-
-        /* Active + Hover */
-        .day-box.active:hover {
-            background: #d1fae5;
-        }
-
-    /* Inactive / outside month */
-    .day-box.inactive {
-        color: #9ca3af;
-        background: #f3f4f6;
-        cursor: default;
-    }
 
 /* =========================
-   Streak Summary Cards
+   Base Cell
 ========================= */
 
-.streak-summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 18px;
-    margin-bottom: 30px;
+.calendar-cell {
+    height: 92px;
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 12px;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
 }
 
-.streak-card {
+/* Day number */
+.day-number {
+    font-weight: 600;
+    font-size: 15px;
+    color: #111827;
+}
+
+/* =========================
+   Entry Indicator
+========================= */
+
+.entry-dot {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+}
+
+/* =========================
+   States
+========================= */
+
+/* ✅ Has entry (ONLY clickable state) */
+.calendar-cell.has-entry {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    cursor: pointer;
+}
+
+    .calendar-cell.has-entry:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+/* 🟡 Past date, NO entry → hover feedback only */
+.calendar-cell.past-hover {
+    cursor: default;
+}
+
+    .calendar-cell.past-hover:hover {
+        background: #f1f5ff;
+        outline: 2px dashed #c7d2fe;
+    }
+
+/* 🔵 Today (recognizable but NOT clickable unless has-entry) */
+.calendar-cell.today {
+    background: #eff6ff;
+    outline: 2px solid #2563eb;
+}
+
+/* 🚫 Disabled (future dates + today without entry) */
+.calendar-cell.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Empty grid slots */
+.calendar-cell.empty {
+    background: transparent;
+    pointer-events: none;
+}
+
+/* =========================
+   Calendar Header
+========================= */
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     background: #ffffff;
+    padding: 20px 26px;
     border-radius: 18px;
-    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    margin-bottom: 24px;
+}
+
+/* Left side */
+.calendar-header-left h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.entry-count {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+/* Right side */
+.calendar-header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* Nav arrows */
+.nav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
     border: 1px solid #e5e7eb;
+    background: #ffffff;
+    font-size: 18px;
+    cursor: pointer;
     transition: all 0.2s ease;
 }
 
-    .streak-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    .nav-btn:hover {
+        background: #f3f4f6;
     }
 
-    .streak-card span {
-        font-size: 13px;
-        color: #6b7280;
+/* Today button */
+.today-btn {
+    padding: 0 18px;
+    height: 40px;
+    border-radius: 12px;
+    border: none;
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .today-btn:hover {
+        background: #d97706;
     }
 
-    .streak-card h3 {
-        font-size: 26px;
-        margin: 6px 0;
-        color: #111827;
+/* =========================
+   Weekdays
+========================= */
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 18px;
+    margin-bottom: 10px;
+}
+
+.weekday {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+/* =========================
+   Legend
+========================= */
+.calendar-legend {
+    display: flex;
+    gap: 28px;
+    margin-top: 26px;
+    font-size: 14px;
+    color: #64748b;
+    align-items: center;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Base legend box */
+.legend {
+    width: 16px;
+    height: 16px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+    /* Has entry */
+    .legend.has {
+        background: #10b981;
+    }
+
+    /* Today */
+    .legend.today {
+        background: #ffffff;
+        border: 2px solid #2563eb;
+    }
+
+    /* No entry */
+    .legend.empty {
+        background: #f1f5f9;
+        border: 1px solid #e5e7eb;
     }
