@@ -19,6 +19,19 @@
     <script>
         window.theme.load();
     </script>
+    <script>
+        localStorage.clear();
+    </script>
+    <script>
+        localStorage.removeItem("journalix_pin");
+        localStorage.removeItem("journalix_unlocked");
+    </script>
+    <script src="js/theme.js"></script>
+    <script>
+        window.theme.load();
+    </script>
+
+
 
 
     <div class="status-bar-safe-area"></div>
@@ -34,6 +47,9 @@
     <script src="_framework/blazor.webview.js" autostart="false"></script>
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
     <script src="js/quill-editor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/analyticsCharts.js"></script>
+
 
 </body>
 

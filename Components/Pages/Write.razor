@@ -62,7 +62,15 @@
 
         <!-- Tags -->
         <div class="card">
-            <h4>Tags</h4>
+            <h4>Tags (Optional)</h4>
+
+            <!-- Custom Tag Input -->
+            <input class="tag-input"
+                   placeholder="Add custom tag and press Enter"
+                   @bind="NewTag"
+                   @onkeydown="HandleTagKey" />
+
+            <!-- All Tags -->
             <div class="chip-group">
                 @foreach (var tag in AllTags)
                 {
@@ -118,8 +126,9 @@
        UI STATE
     ============================ */
     string? PrimaryMood;
-    List<string> SecondaryMoods = new();
-    List<string> SelectedTags = new();
+    HashSet<string> SecondaryMoods = new();
+    HashSet<string> SelectedTags = new();
+    string NewTag = "";
 
     /* ============================
        MOODS
@@ -132,47 +141,26 @@
     };
 
     /* ============================
-       TAGS (EXPANDED)
+       PRE-BUILT TAGS
     ============================ */
     List<string> AllTags = new()
     {
-        // Life & Relationships
-        "Family","Friends","Relationships","Parenting",
-
-        // Work & Growth
-        "Work","Career","Studies","Personal Growth","Projects","Planning",
-
-        // Health & Wellness
-        "Health","Fitness","Self-care","Exercise","Meditation","Yoga",
-
-        // Leisure
-        "Hobbies","Travel","Nature","Reading","Writing",
-        "Cooking","Music","Shopping",
-
-        // Special Events
+        "Work","Career","Studies","Family","Friends","Relationships",
+        "Health","Fitness","Personal Growth","Self-care","Hobbies",
+        "Travel","Nature","Finance","Spirituality",
         "Birthday","Holiday","Vacation","Celebration",
-
-        // Other
-        "Finance","Spirituality","Reflection","Goals","Dreams","Ideas"
+        "Exercise","Reading","Writing","Cooking","Meditation","Yoga",
+        "Music","Shopping","Parenting","Projects","Planning","Reflection"
     };
 
     /* ============================
-       CATEGORIES (EXPANDED)
+       CATEGORIES
     ============================ */
     List<string> Categories = new()
     {
-        "Personal",
-        "Work",
-        "Health",
-        "Relationships",
-        "Goals",
-        "Gratitude",
-        "Dreams",
-        "Ideas",
-        "Travel",
-        "Reflection",
-        "Finance",
-        "Spirituality"
+        "Personal","Work","Health","Relationships",
+        "Goals","Gratitude","Dreams","Ideas",
+        "Travel","Reflection","Finance","Spirituality"
     };
 
     /* ============================
@@ -190,16 +178,20 @@
             }
 
             Entry = existing;
-
             PrimaryMood = Entry.PrimaryMood;
 
             SecondaryMoods = string.IsNullOrWhiteSpace(Entry.SecondaryMoods)
                 ? new()
-                : Entry.SecondaryMoods.Split(',').ToList();
+                : Entry.SecondaryMoods.Split(',').ToHashSet();
 
             SelectedTags = string.IsNullOrWhiteSpace(Entry.Tags)
                 ? new()
-                : Entry.Tags.Split(',').ToList();
+                : Entry.Tags.Split(',').ToHashSet();
+
+            // Merge existing custom tags
+            foreach (var tag in SelectedTags)
+                if (!AllTags.Contains(tag))
+                    AllTags.Add(tag);
         }
     }
 
@@ -215,14 +207,20 @@
     }
 
     /* ============================
-       HELPERS
+       TAG HELPERS
     ============================ */
-    void ToggleSecondary(string mood)
+    void HandleTagKey(KeyboardEventArgs e)
     {
-        if (SecondaryMoods.Contains(mood))
-            SecondaryMoods.Remove(mood);
-        else if (SecondaryMoods.Count < 2)
-            SecondaryMoods.Add(mood);
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(NewTag))
+        {
+            var tag = NewTag.Trim();
+
+            if (!AllTags.Contains(tag))
+                AllTags.Add(tag);
+
+            SelectedTags.Add(tag);
+            NewTag = "";
+        }
     }
 
     void ToggleTag(string tag)
@@ -231,6 +229,14 @@
             SelectedTags.Remove(tag);
         else
             SelectedTags.Add(tag);
+    }
+
+    void ToggleSecondary(string mood)
+    {
+        if (SecondaryMoods.Contains(mood))
+            SecondaryMoods.Remove(mood);
+        else if (SecondaryMoods.Count < 2)
+            SecondaryMoods.Add(mood);
     }
 
     async Task Save()
@@ -254,9 +260,7 @@
         Entry.Tags = string.Join(",", SelectedTags);
 
         if (IsEditMode)
-        {
             await JournalService.UpdateEntryAsync(Entry);
-        }
         else
         {
             var success = await JournalService.SaveEntryAsync(Entry);

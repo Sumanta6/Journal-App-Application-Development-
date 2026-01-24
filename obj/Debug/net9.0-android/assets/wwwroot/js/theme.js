@@ -1,18 +1,14 @@
-window.setTheme = function (mode) {
-    if (mode === "dark") {
-        document.body.classList.add("dark");
-        localStorage.setItem("journalix-theme", "dark");
-    } else {
-        document.body.classList.remove("dark");
-        localStorage.setItem("journalix-theme", "light");
-    }
-};
+window.theme = {
+    set: function (mode) {
+        document.documentElement.classList.remove("light-theme", "dark-theme");
+        document.documentElement.classList.add(mode + "-theme");
+        localStorage.setItem("theme", mode);
+    },
 
-window.loadTheme = function () {
-    const theme = localStorage.getItem("journalix-theme");
-    if (theme === "dark") {
-        document.body.classList.add("dark");
-    } else {
-        document.body.classList.remove("dark");
+    load: function () {
+        // DEFAULT = LIGHT (no auto dark)
+        const saved = localStorage.getItem("theme") || "light";
+        document.documentElement.classList.add(saved + "-theme");
+        return saved;
     }
 };

@@ -21,6 +21,10 @@
       "PackagePath": "staticwebassets\\index.html"
     },
     {
+      "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\js\\analyticsCharts.js",
+      "PackagePath": "staticwebassets\\js\\analyticsCharts.js"
+    },
+    {
       "Id": "C:\\Users\\cc\\Journal-App-Application-Development-\\wwwroot\\js\\quill-editor.js",
       "PackagePath": "staticwebassets\\js\\quill-editor.js"
     },

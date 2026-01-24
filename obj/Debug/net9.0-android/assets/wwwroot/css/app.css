@@ -95,133 +95,454 @@ h1:focus {
 
 
 
-/* =====================================================
-   JOURNALIX — STABLE LAYOUT + THEME (MAUI SAFE)
-===================================================== */
+/* ===========================
+   GLOBAL PAGE RESET (CRITICAL)
+   =========================== */
 
-/* ---------- RESET ---------- */
-html, body {
-    height: 100%;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+/* Never allow pages to control height or centering */
+.page-wrapper,
+.home-wrapper,
+.entries-wrapper,
+.search-wrapper,
+.analytics-wrapper,
+.settings-wrapper,
+.write-wrapper {
+    display: block !important;
+    min-height: auto !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
 }
 
-/* ---------- LAYOUT ---------- */
-.page {
+/* Ensure content always starts at top */
+.main-content > * {
+    margin-top: 0 !important;
+}
+.layout-root {
     display: flex;
     height: 100vh;
-    width: 100vw;
-    background-color: #fff9ef;
+    width: 100%;
+    overflow: hidden;
 }
 
-/* Sidebar */
 .sidebar {
     width: 260px;
     min-width: 260px;
-    background-color: #ffffff;
+    background: #ffffff;
     border-right: 1px solid #e5e7eb;
     overflow-y: auto;
 }
 
-/* Main */
-main {
+.main-content {
     flex: 1;
-    overflow-y: auto;
-    background-color: #fff9ef;
-}
-
-/* Content */
-.content {
+    background: #fff7ed;
     padding: 24px;
-    background-color: #fff9ef;
-    min-height: 100%;
+    overflow-y: auto;
 }
 
-/* ---------- CARDS (LIGHT) ---------- */
-.card,
-.settings-card,
-.dashboard-card,
-.analytics-card,
-.recent-card,
-.stat-card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    color: #0f172a;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   THEME TOKENS (SINGLE SOURCE OF TRUTH)
+===================================================== */
+
+/* ---------- LIGHT ---------- */
+.light-theme {
+    --bg-app: #fffaf3;
+    --bg-page: #fffaf3;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #6b7280;
+    --text-soft: #374151;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eef2ff;
+    --danger-bg: #fef2f2;
+    --danger-text: #b91c1c;
+    --pill-bg: #fff7ed;
+    --pill-text: #f97316;
 }
 
-/* ---------- INPUTS (LIGHT) ---------- */
-input,
-textarea,
-select {
-    background-color: #ffffff;
-    color: #0f172a;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-}
-
-/* ---------- BUTTON ---------- */
-.primary-btn {
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
-    cursor: pointer;
+/* ---------- DARK (PURE, NO WHITE) ---------- */
+.dark-theme {
+    --bg-app: #020617;
+    --bg-page: #020617;
+    --bg-card: #0b1220;
+    --bg-input: #020617;
+    --text-main: #e5e7eb;
+    --text-muted: #94a3b8;
+    --text-soft: #cbd5f5;
+    --border: #1e293b;
+    --accent: #f59e0b;
+    --accent-soft: #1f2937;
+    --danger-bg: #3f1d1d;
+    --danger-text: #fca5a5;
+    --pill-bg: #1f2937;
+    --pill-text: #f59e0b;
 }
 
 /* =====================================================
-   DARK MODE (COLOR ONLY — NO LAYOUT)
+   GLOBAL RESET (ENTIRE APP)
 ===================================================== */
-body.dark {
-    background-color: #0b0f14;
-    color: #e5e7eb;
+
+html,
+body,
+#app {
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100vh;
 }
 
-    /* Canvas */
-    body.dark .page,
-    body.dark main,
-    body.dark .content {
-        background-color: #0b0f14;
+/* Layout containers */
+.page,
+.main,
+.main-content,
+.content {
+    background: var(--bg-page);
+}
+
+/* =====================================================
+   TYPOGRAPHY
+===================================================== */
+
+h1, h2, h3, h4, h5 {
+    color: var(--text-main);
+}
+
+p, span, small {
+    color: var(--text-muted);
+}
+
+/* =====================================================
+   CARDS / PANELS (ALL PAGES)
+===================================================== */
+
+.card,
+.panel,
+.box,
+.settings-card,
+.analytics-card,
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--text-main);
+}
+
+/* =====================================================
+   FORMS / INPUTS (NO WHITE EVER)
+===================================================== */
+
+input,
+textarea,
+select {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--text-muted);
     }
 
-    /* Sidebar */
-    body.dark .sidebar {
-        background-color: #0a0e13;
-        border-right: 1px solid #1f2937;
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--accent);
     }
 
-    /* Cards */
-    body.dark .card,
-    body.dark .settings-card,
-    body.dark .dashboard-card,
-    body.dark .analytics-card,
-    body.dark .recent-card,
-    body.dark .stat-card {
-        background-color: #141a23;
-        color: #f1f5f9;
-        border: 1px solid #1f2937;
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+button,
+.primary-btn {
+    background: var(--accent);
+    color: #020617;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+    button:hover,
+    .primary-btn:hover {
+        transform: translateY(-2px);
     }
 
-    /* Inputs */
-    body.dark input,
-    body.dark textarea,
-    body.dark select {
-        background-color: #0b0f14;
-        color: #f1f5f9;
-        border: 1px solid #1f2937;
+/* =====================================================
+   SIDEBAR (FULLY THEME AWARE)
+===================================================== */
+
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-right: 1px solid var(--border);
+}
+
+/* Sidebar header */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.app-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.app-date {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Streak pill */
+.streak-pill {
+    margin: 18px 0;
+    padding: 10px;
+    background: var(--pill-bg);
+    border-radius: 999px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--pill-text);
+}
+
+/* Nav */
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+    .nav-list a.nav-item {
+        all: unset;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-soft);
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
 
-        body.dark input::placeholder,
-        body.dark textarea::placeholder {
-            color: #9ca3af;
+        .nav-list a.nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--text-main);
+            transform: translateX(3px);
         }
 
-    /* Button dark */
-    body.dark .primary-btn {
-        background-color: #f59e0b;
-        color: #000000;
+        .nav-list a.nav-item.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+/* Sidebar footer */
+.sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+    .sidebar-footer button {
+        all: unset;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        transition: transform 0.12s ease;
     }
+
+        .sidebar-footer button:hover {
+            transform: translateX(3px);
+        }
+
+/* =====================================================
+   RICH TEXT EDITOR (WRITE PAGE)
+===================================================== */
+
+.ql-toolbar,
+.editor-toolbar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+.ql-container,
+.ql-editor {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+}
+
+    .ql-editor::before {
+        color: var(--text-muted);
+    }
+
+/* =====================================================
+   SCROLLBAR (DARK FRIENDLY)
+===================================================== */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) var(--bg-app);
+}
+
+/* =====================================================
+   FORCE DARK MODE FOR ALL PAGES (NO WRAPPER DEPENDENCY)
+===================================================== */
+
+/* Layout root */
+.app-shell {
+    background: var(--bg-page);
+    min-height: 100vh;
+}
+
+    /* Catch ALL pages rendered by Blazor */
+    .app-shell > *,
+    .app-shell section,
+    .app-shell main,
+    .app-shell article {
+        background-color: var(--bg-page);
+        color: var(--text-main);
+    }
+
+/* Dashboard / Analytics / Write / Entries SAFETY NET */
+.dashboard,
+.dashboard-page,
+.analytics,
+.analytics-page,
+.write,
+.write-page,
+.entries,
+.entries-wrapper,
+.calendar,
+.calendar-wrapper {
+    background: var(--bg-page) !important;
+}
+
+/* Cards everywhere */
+.app-shell .card,
+.app-shell .panel,
+.app-shell .box,
+.app-shell .stat-card,
+.app-shell .analytics-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+}
+
+
+/* =====================================================
+   GLOBAL PAGE THEMING (ALL PAGES, NO EXCEPTIONS)
+===================================================== */
+
+/* Layout root */
+.app-shell {
+    background: var(--bg-page);
+    min-height: 100vh;
+}
+
+    /* Catch ANY page rendered inside layout */
+    .app-shell > *,
+    .app-shell main,
+    .app-shell section,
+    .app-shell article,
+    .app-shell div {
+        background-color: var(--bg-page);
+        color: var(--text-main);
+    }
+
+/* Known page wrappers (safe net) */
+.dashboard,
+.dashboard-page,
+.write,
+.write-page,
+.analytics,
+.analytics-page,
+.calendar,
+.calendar-page,
+.search,
+.search-page,
+.settings,
+.settings-wrapper,
+.entries,
+.entries-wrapper {
+    background: var(--bg-page);
+}
+
+/* Cards everywhere */
+.app-shell .card,
+.app-shell .panel,
+.app-shell .box,
+.app-shell .settings-card,
+.app-shell .analytics-card,
+.app-shell .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+}
+
+/* Kill light sections that sneak in */
+.dark-theme [style*="background:#fff"],
+.dark-theme [style*="background: white"],
+.dark-theme [style*="background-color:#fff"],
+.dark-theme [style*="background-color: white"] {
+    background: var(--bg-page) !important;
+}

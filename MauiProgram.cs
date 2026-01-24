@@ -22,6 +22,9 @@ namespace Journalix
 
             builder.Services.AddSingleton<AuthState>();
 
+            builder.Services.AddSingleton<PdfExportService>();
+
+
 
             builder.Services.AddDbContext<JournalDbContext>(options =>
                 options.UseSqlite($"Filename={dbPath}")

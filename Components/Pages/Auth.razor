@@ -16,18 +16,12 @@
         <div class="input-group">
             <label>Enter PIN</label>
 
-            <div class="pin-box">
-                <input type="@(_showPin ? "text" : "password")"
-                       maxlength="4"
-                       @bind="_pin"
-                       placeholder="••••" />
-
-                <button type="button"
-                        class="eye-btn"
-                        @onclick="TogglePin">
-                    @(_showPin ? "🙈" : "👁")
-                </button>
-            </div>
+            <input type="password"
+                   maxlength="4"
+                   inputmode="numeric"
+                   autocomplete="off"
+                   placeholder="••••"
+                   @bind="_pin" />
         </div>
 
         @if (_invalid)
@@ -49,22 +43,13 @@
 @code {
     private string _pin = "";
     private bool _invalid;
-    private bool _showPin;
-
-    protected override void OnInitialized()
-    {
-        // ✅ already unlocked → skip auth
-        if (AuthState.IsUnlocked)
-        {
-            Nav.NavigateTo("/home", true);
-        }
-    }
 
     void Unlock()
     {
+        _invalid = false;
+
         if (AuthState.Unlock(_pin))
         {
-            _invalid = false;
             Nav.NavigateTo("/home", true);
         }
         else
@@ -72,6 +57,4 @@
             _invalid = true;
         }
     }
-
-    void TogglePin() => _showPin = !_showPin;
 }

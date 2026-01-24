@@ -1,6 +1,6 @@
-/* =========================
-   Calendar Grid
-========================= */
+/* =====================================================
+   CALENDAR GRID
+===================================================== */
 
 .calendar-grid[b-mal8x9ix2n] {
     display: grid;
@@ -8,32 +8,33 @@
     gap: 18px;
 }
 
-/* =========================
-   Base Cell
-========================= */
+/* =====================================================
+   BASE CELL
+===================================================== */
 
 .calendar-cell[b-mal8x9ix2n] {
     height: 92px;
-    background: #f8fafc;
+    background: var(--bg-card);
     border-radius: 18px;
     padding: 12px;
     position: relative;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
+    border: 1px solid var(--border);
+    transition: transform 0.2s ease, background 0.2s ease;
 }
 
 /* Day number */
 .day-number[b-mal8x9ix2n] {
     font-weight: 600;
     font-size: 15px;
-    color: #111827;
+    color: var(--text-main);
 }
 
-/* =========================
-   Entry Indicator
-========================= */
+/* =====================================================
+   ENTRY INDICATOR
+===================================================== */
 
 .entry-dot[b-mal8x9ix2n] {
     position: absolute;
@@ -41,40 +42,39 @@
     right: 12px;
     width: 8px;
     height: 8px;
-    background: #10b981;
+    background: #22c55e;
     border-radius: 50%;
 }
 
-/* =========================
-   States
-========================= */
+/* =====================================================
+   STATES
+===================================================== */
 
-/* ✅ Has entry (ONLY clickable state) */
+/* ✅ Has entry (clickable) */
 .calendar-cell.has-entry[b-mal8x9ix2n] {
-    background: #ecfdf5;
-    border: 2px solid #10b981;
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-card));
+    border: 2px solid #22c55e;
     cursor: pointer;
 }
 
     .calendar-cell.has-entry:hover[b-mal8x9ix2n] {
         transform: translateY(-2px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
     }
 
-/* 🟡 Past date, NO entry → hover feedback only */
+/* 🟡 Past date, NO entry */
 .calendar-cell.past-hover[b-mal8x9ix2n] {
     cursor: default;
 }
 
     .calendar-cell.past-hover:hover[b-mal8x9ix2n] {
-        background: #f1f5ff;
-        outline: 2px dashed #c7d2fe;
+        background: var(--accent-soft);
+        outline: 2px dashed var(--border);
     }
 
-/* 🔵 Today (recognizable but NOT clickable unless has-entry) */
+/* 🔵 Today */
 .calendar-cell.today[b-mal8x9ix2n] {
-    background: #eff6ff;
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-card));
 }
 
 /* 🚫 Disabled (future dates + today without entry) */
@@ -86,21 +86,22 @@
 /* Empty grid slots */
 .calendar-cell.empty[b-mal8x9ix2n] {
     background: transparent;
+    border: none;
     pointer-events: none;
 }
 
-/* =========================
-   Calendar Header
-========================= */
+/* =====================================================
+   CALENDAR HEADER
+===================================================== */
 
 .calendar-header[b-mal8x9ix2n] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #ffffff;
+    background: var(--bg-card);
     padding: 20px 26px;
     border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
     margin-bottom: 24px;
 }
 
@@ -109,11 +110,12 @@
     margin: 0;
     font-size: 26px;
     font-weight: 700;
+    color: var(--text-main);
 }
 
 .entry-count[b-mal8x9ix2n] {
     font-size: 14px;
-    color: #6b7280;
+    color: var(--text-muted);
 }
 
 /* Right side */
@@ -127,15 +129,16 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    border: 1px solid #e5e7eb;
-    background: #ffffff;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
     font-size: 18px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    color: var(--text-main);
+    transition: background 0.2s ease;
 }
 
     .nav-btn:hover[b-mal8x9ix2n] {
-        background: #f3f4f6;
+        background: var(--accent-soft);
     }
 
 /* Today button */
@@ -144,20 +147,20 @@
     height: 40px;
     border-radius: 12px;
     border: none;
-    background: #f59e0b;
-    color: #ffffff;
+    background: var(--accent);
+    color: #020617;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
     .today-btn:hover[b-mal8x9ix2n] {
-        background: #d97706;
+        transform: translateY(-1px);
     }
 
-/* =========================
-   Weekdays
-========================= */
+/* =====================================================
+   WEEKDAYS
+===================================================== */
 
 .calendar-weekdays[b-mal8x9ix2n] {
     display: grid;
@@ -170,18 +173,19 @@
     text-align: center;
     font-size: 14px;
     font-weight: 600;
-    color: #6b7280;
+    color: var(--text-muted);
 }
 
-/* =========================
-   Legend
-========================= */
+/* =====================================================
+   LEGEND
+===================================================== */
+
 .calendar-legend[b-mal8x9ix2n] {
     display: flex;
     gap: 28px;
     margin-top: 26px;
     font-size: 14px;
-    color: #64748b;
+    color: var(--text-muted);
     align-items: center;
 }
 
@@ -201,17 +205,17 @@
 
     /* Has entry */
     .legend.has[b-mal8x9ix2n] {
-        background: #10b981;
+        background: #22c55e;
     }
 
     /* Today */
     .legend.today[b-mal8x9ix2n] {
-        background: #ffffff;
-        border: 2px solid #2563eb;
+        background: transparent;
+        border: 2px solid var(--accent);
     }
 
     /* No entry */
     .legend.empty[b-mal8x9ix2n] {
-        background: #f1f5f9;
-        border: 1px solid #e5e7eb;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
     }

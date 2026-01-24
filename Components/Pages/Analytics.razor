@@ -3,6 +3,7 @@
 @using Journalix.Services
 @using Journalix.Models
 @inject JournalService JournalService
+@inject IJSRuntime JS
 
 @if (IsLoading)
 {
@@ -10,17 +11,9 @@
     return;
 }
 
-@if (!string.IsNullOrEmpty(ErrorMessage))
-{
-    <div class="empty-box error">
-        Analytics error: @ErrorMessage
-    </div>
-    return;
-}
-
 <div class="analytics-wrapper">
 
-    <!-- Header -->
+    <!-- HEADER -->
     <div class="analytics-header">
         <div>
             <h1>Analytics</h1>
@@ -31,156 +24,99 @@
             @foreach (var range in Ranges)
             {
                 <button class="range-btn @(ActiveRange == range ? "active" : "")"
-                        @onclick="() => ActiveRange = range">
+                        @onclick="() => ChangeRange(range)">
                     @range
                 </button>
             }
         </div>
     </div>
 
-    <!-- Top Stats -->
+    <!-- TOP STATS -->
     <div class="stats-grid">
 
         <div class="stat-card">
-            <div class="icon blue">📄</div>
-            <div>
-                <span>Total Entries</span>
-                <h2>@TotalEntries</h2>
-            </div>
+            <span>Total Entries</span>
+            <h2>@TotalEntries</h2>
         </div>
 
         <div class="stat-card">
-            <div class="icon orange">🔥</div>
-            <div>
-                <span>Current Streak</span>
-                <h2>@(StreakStats?.CurrentStreak ?? 0)</h2>
-                <small>consecutive days</small>
-            </div>
+            <span>Current Streak</span>
+            <h2>@(StreakStats?.CurrentStreak ?? 0)</h2>
         </div>
 
         <div class="stat-card">
-            <div class="icon gray">🎯</div>
-            <div>
-                <span>Longest Streak</span>
-                <h2>@(StreakStats?.LongestStreak ?? 0)</h2>
-                <small>personal best</small>
-            </div>
+            <span>Longest Streak</span>
+            <h2>@(StreakStats?.LongestStreak ?? 0)</h2>
         </div>
 
         <div class="stat-card">
-            <div class="icon green">😊</div>
-            <div>
-                <span>Most Frequent Mood</span>
-                <h2>@(MostFrequentMood ?? "—")</h2>
-                <small>@(MostFrequentMood == null ? "no data yet" : "most common")</small>
-            </div>
+            <span>Most Frequent Mood</span>
+            <h2>@(MostFrequentMood ?? "—")</h2>
         </div>
 
     </div>
 
-    <!-- Secondary Insights -->
-    <div class="stats-grid">
-
-        <div class="stat-card subtle">
-            <span>Average Words</span>
-            <h2>@AverageWords</h2>
-            <small>per entry</small>
-        </div>
-
-        <div class="stat-card subtle">
-            <span>Consistency</span>
-            <h2>@WrittenDays / @ActiveDays</h2>
-            <small>days written</small>
-        </div>
-
-        <div class="stat-card subtle">
-            <span>Best Writing Day</span>
-            <h2>@(BestWritingDay ?? "—")</h2>
-            <small>highest word count</small>
-        </div>
-
-        <div class="stat-card subtle">
-            <span>Recent Trend</span>
-            <h2>@TrendText</h2>
-            <small>last 7 days</small>
-        </div>
-
-    </div>
-
-    <!-- Mood + Tags -->
+    <!-- CHARTS -->
     <div class="analytics-grid">
 
         <div class="analytics-card">
             <h3>🟦 Mood Distribution</h3>
-
-            @if (MoodStats.Any())
-            {
-                @foreach (var mood in MoodStats)
-                {
-                    <div class="stat-row">
-                        <span>@mood.Mood</span>
-                        <strong>@mood.Count</strong>
-                    </div>
-                }
-            }
-            else
-            {
-                <div class="empty-box">No mood data available</div>
-            }
+            <canvas id="moodChart" height="220"></canvas>
         </div>
 
         <div class="analytics-card">
             <h3># Most Used Tags</h3>
-
-            @if (TagStats.Any())
-            {
-                @foreach (var tag in TagStats)
-                {
-                    <div class="stat-row">
-                        <span>#@tag.Tag</span>
-                        <strong>@tag.Count</strong>
-                    </div>
-                }
-            }
-            else
-            {
-                <div class="empty-box">No tag data available</div>
-            }
+            <canvas id="tagChart" height="220"></canvas>
         </div>
 
     </div>
 
-    <!-- Writing Activity -->
+    <!-- WRITING ACTIVITY -->
     <div class="analytics-card large">
         <h3>📊 Writing Activity</h3>
+        <canvas id="wordChart" height="260"></canvas>
+    </div>
 
-        @if (WritingStats.Any())
+    <!-- MISSED DAYS (ALWAYS MEANINGFUL) -->
+    <div class="analytics-card large">
+
+        @if (MissedDays.Count > 0)
         {
-            @foreach (var day in WritingStats)
-            {
-                <div class="stat-row">
-                    <span>@day.Date.ToString("MMM dd, yyyy")</span>
-                    <strong>@day.WordCount words</strong>
-                </div>
-            }
+            <h3>🚫 Missed Days</h3>
+
+            <div class="missed-days">
+                @foreach (var day in MissedDays)
+                {
+                    <span class="missed-pill">
+                        @day.ToString("MMM dd")
+                    </span>
+                }
+            </div>
         }
         else
         {
-            <div class="empty-box">No writing data available</div>
+            <h3>🎉 Perfect Consistency</h3>
+            <p class="success-text">
+                You haven’t missed a single day since you started journaling.
+                Keep the streak alive 🔥
+            </p>
         }
 
-        <div class="insight-text">
-            @InsightText
-        </div>
     </div>
 
 </div>
 
 @code {
 
+    /* =========================
+       RANGE
+    ========================= */
     List<string> Ranges = new() { "7 Days", "30 Days", "3 Months", "1 Year", "All Time" };
     string ActiveRange = "30 Days";
 
+    /* =========================
+       DATA
+    ========================= */
     int TotalEntries;
     StreakStats? StreakStats;
     string? MostFrequentMood;
@@ -188,55 +124,97 @@
     List<MoodStat> MoodStats = new();
     List<TagStat> TagStats = new();
     List<WritingStat> WritingStats = new();
+    List<DateTime> MissedDays = new();
 
-    int AverageWords;
-    int WrittenDays;
-    int ActiveDays;
-    string? BestWritingDay;
-    string TrendText = "Stable";
-    string InsightText = "";
-
+    bool RenderCharts;
     bool IsLoading = true;
-    string? ErrorMessage;
 
+    /* =========================
+       LIFECYCLE
+    ========================= */
     protected override async Task OnInitializedAsync()
     {
-        try
-        {
-            var entries = await JournalService.GetAllEntriesAsync();
-            TotalEntries = entries.Count;
+        await LoadAnalytics();
+    }
 
-            StreakStats = await JournalService.GetStreakStatsAsync();
-            MostFrequentMood = await JournalService.GetMostFrequentMoodAsync();
-            MoodStats = await JournalService.GetMoodDistributionAsync() ?? new();
-            TagStats = await JournalService.GetTopTagsAsync() ?? new();
-            WritingStats = await JournalService.GetWritingActivityAsync() ?? new();
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!RenderCharts) return;
+        RenderCharts = false;
 
-            if (WritingStats.Any())
+        await JS.InvokeVoidAsync(
+            "analyticsCharts.mood",
+            MoodStats.ToDictionary(m => m.Mood, m => m.Count)
+        );
+
+        await JS.InvokeVoidAsync(
+            "analyticsCharts.tags",
+            TagStats.ToDictionary(t => t.Tag, t => t.Count)
+        );
+
+        await JS.InvokeVoidAsync(
+            "analyticsCharts.words",
+            WritingStats.Select(w => w.Date.ToString("MMM dd")).ToList(),
+            WritingStats.Select(w => w.WordCount).ToList()
+        );
+    }
+
+    async Task ChangeRange(string range)
+    {
+        ActiveRange = range;
+        await LoadAnalytics();
+    }
+
+    async Task LoadAnalytics()
+    {
+        IsLoading = true;
+
+        var entries = await JournalService.GetAllEntriesAsync();
+
+        TotalEntries = entries.Count;
+        StreakStats = await JournalService.GetStreakStatsAsync();
+        MostFrequentMood = await JournalService.GetMostFrequentMoodAsync();
+
+        MoodStats = await JournalService.GetMoodDistributionAsync() ?? new();
+        TagStats = await JournalService.GetTopTagsAsync() ?? new();
+        WritingStats = await JournalService.GetWritingActivityAsync() ?? new();
+
+        CalculateMissedDays(entries);
+
+        RenderCharts = true;
+        IsLoading = false;
+    }
+
+    /* =========================
+       MISSED DAYS (CORRECT & SAFE)
+    ========================= */
+    void CalculateMissedDays(List<JournalEntryDisplayModel> entries)
+    {
+        MissedDays.Clear();
+        if (!entries.Any()) return;
+
+        // DateText is like: "January 24, 2026"
+        var entryDates = entries
+            .Select(e =>
             {
-                AverageWords = (int)WritingStats.Average(w => w.WordCount);
-                WrittenDays = WritingStats.Count;
-                ActiveDays = 30;
-                BestWritingDay = WritingStats
-                    .OrderByDescending(w => w.WordCount)
-                    .First().Date.ToString("MMM dd");
+                DateTime parsed;
+                return DateTime.TryParse(e.DateText, out parsed)
+                    ? parsed.Date
+                    : (DateTime?)null;
+            })
+            .Where(d => d.HasValue)
+            .Select(d => d!.Value)
+            .ToHashSet();
 
-                TrendText = WritingStats.Last().WordCount > WritingStats.First().WordCount
-                    ? "Improving"
-                    : "Declining";
+        if (!entryDates.Any()) return;
 
-                InsightText =
-                    $"You tend to write more on days when your mood is {MostFrequentMood ?? "varied"}. " +
-                    $"Your longest entry was on {BestWritingDay}. Keep journaling to build consistency.";
-            }
-        }
-        catch (Exception ex)
+        var firstEntryDate = entryDates.Min();
+        var today = DateTime.Today;
+
+        for (var day = firstEntryDate; day < today; day = day.AddDays(1))
         {
-            ErrorMessage = ex.Message;
-        }
-        finally
-        {
-            IsLoading = false;
+            if (!entryDates.Contains(day))
+                MissedDays.Add(day);
         }
     }
 }

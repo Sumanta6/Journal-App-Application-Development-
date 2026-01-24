@@ -1,12 +1,13 @@
 ﻿/* ======================================================
    PAGE LAYOUT
 ====================================================== */
+
 .entries-wrapper {
     display: flex;
     justify-content: center;
     padding: 32px 20px 80px;
-    background: #fffaf3;
     min-height: 100vh;
+    background: var(--bg-page);
 }
 
 .entries-container {
@@ -17,6 +18,7 @@
 /* ======================================================
    HEADER
 ====================================================== */
+
 .entries-header {
     display: flex;
     justify-content: space-between;
@@ -28,19 +30,19 @@
         font-size: 28px;
         font-weight: 600;
         margin: 0;
-        color: #111827;
+        color: var(--text-main);
     }
 
     .entries-header p {
         font-size: 14px;
-        color: #6b7280;
+        color: var(--text-muted);
         margin-top: 4px;
     }
 
 /* New Entry Button */
 .new-entry-btn {
-    background: #f59e0b;
-    color: #ffffff;
+    background: var(--accent);
+    color: #020617;
     border: none;
     padding: 10px 18px;
     border-radius: 14px;
@@ -50,17 +52,17 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
     .new-entry-btn:hover {
-        background: #d97706;
         transform: translateY(-2px);
     }
 
 /* ======================================================
    ENTRIES LIST
 ====================================================== */
+
 .entries-list {
     display: flex;
     flex-direction: column;
@@ -68,25 +70,26 @@
 }
 
 /* ======================================================
-   ENTRY CARD (CLICKABLE, MODERN)
+   ENTRY CARD
 ====================================================== */
+
 .entry-card {
-    background: #ffffff;
+    background: var(--bg-card);
     border-radius: 22px;
     padding: 22px 26px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.15s ease;
 }
 
     .entry-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 16px 44px rgba(0,0,0,0.08);
     }
 
 /* ======================================================
    CARD HEADER
 ====================================================== */
+
 .entry-header-row {
     display: flex;
     justify-content: space-between;
@@ -98,18 +101,19 @@
         font-size: 20px;
         font-weight: 600;
         margin: 0;
-        color: #111827;
+        color: var(--text-main);
     }
 
 .entry-sub {
     margin-top: 6px;
     font-size: 13px;
-    color: #6b7280;
+    color: var(--text-muted);
 }
 
 /* ======================================================
-   TAGS (RIGHT SIDE)
+   TAGS
 ====================================================== */
+
 .entry-tags {
     display: flex;
     gap: 8px;
@@ -117,28 +121,35 @@
 }
 
 .tag-chip {
-    background: #f3f4f6;
-    color: #374151;
+    background: var(--bg-input);
+    color: var(--text-soft);
     padding: 6px 10px;
     border-radius: 10px;
     font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
+    border: 1px solid var(--border);
 }
 
 /* ======================================================
    PREVIEW CONTENT
 ====================================================== */
+
 .entry-preview {
     margin-top: 14px;
     font-size: 15px;
     line-height: 1.6;
-    color: #374151;
+    color: var(--text-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 /* ======================================================
    FOOTER (MOODS)
 ====================================================== */
+
 .entry-footer {
     margin-top: 14px;
     display: flex;
@@ -146,8 +157,8 @@
 }
 
 .mood-chip {
-    background: #eef6ff;
-    color: #1a73e8;
+    background: var(--accent-soft);
+    color: var(--accent);
     padding: 6px 14px;
     border-radius: 999px;
     font-size: 13px;
@@ -157,26 +168,28 @@
 /* ======================================================
    PAGINATION
 ====================================================== */
+
 .pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: 32px;
     font-size: 14px;
-    color: #374151;
+    color: var(--text-soft);
 }
 
     .pagination button {
         padding: 8px 14px;
         border-radius: 10px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-main);
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: background 0.15s ease;
     }
 
         .pagination button:hover:not(:disabled) {
-            background: #eef2ff;
+            background: var(--accent-soft);
         }
 
         .pagination button:disabled {
@@ -187,52 +200,48 @@
 /* ======================================================
    EMPTY STATE
 ====================================================== */
+
 .empty-card {
-    background: #ffffff;
+    background: var(--bg-card);
     border-radius: 24px;
     padding: 64px 28px;
     text-align: center;
-    border: 1px solid #f1f5f9;
+    border: 1px solid var(--border);
 }
 
     .empty-card h3 {
         font-size: 20px;
         margin-bottom: 8px;
+        color: var(--text-main);
     }
 
     .empty-card p {
-        color: #6b7280;
+        color: var(--text-muted);
         margin-bottom: 20px;
     }
 
 .primary-btn {
-    background: #f59e0b;
-    color: #ffffff;
+    background: var(--accent);
+    color: #020617;
     border: none;
     padding: 12px 22px;
     border-radius: 14px;
     font-size: 14px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
     .primary-btn:hover {
-        background: #d97706;
         transform: translateY(-2px);
     }
 
 /* ======================================================
    RESPONSIVE
 ====================================================== */
+
 @media (max-width: 640px) {
     .entry-header-row {
         flex-direction: column;
         gap: 10px;
     }
-}
-.entry-preview {
-    display: -webkit-box;
-    -webkit-line-clamp: 2; /* max 2 lines */
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }

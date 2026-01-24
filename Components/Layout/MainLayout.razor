@@ -1,13 +1,37 @@
 ﻿@inherits LayoutComponentBase
+@inject NavigationManager Nav
+@inject Journalix.Services.AuthState AuthState
 
-<div class="page">
-    <div class="sidebar">
+<div class="layout-root">
+    <aside class="sidebar">
         <NavMenu />
-    </div>
+    </aside>
 
-    <main>
-        <article class="content">
-            @Body
-        </article>
+    <main class="main-content">
+        @Body
     </main>
 </div>
+
+@code {
+    private bool _authChecked;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_authChecked)
+            return;
+
+        _authChecked = true;
+
+        var route = Nav.ToBaseRelativePath(Nav.Uri).ToLowerInvariant();
+
+        // ✅ Always allow auth page
+        if (string.IsNullOrEmpty(route) || route == "auth")
+            return;
+
+        // 🔒 Block only once if locked
+        if (!AuthState.IsUnlocked)
+        {
+            Nav.NavigateTo("/auth", true);
+        }
+    }
+}

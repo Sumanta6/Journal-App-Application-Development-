@@ -2,11 +2,13 @@ wwwroot\css\app.css
 wwwroot\css\bootstrap\bootstrap.min.css
 wwwroot\css\bootstrap\bootstrap.min.css.map
 wwwroot\index.html
+wwwroot\js\analyticsCharts.js
 wwwroot\js\quill-editor.js
 wwwroot\js\theme.js
+C:\Users\cc\Journal-App-Application-Development-\wwwroot\js\theme.js
 C:\Users\cc\Journal-App-Application-Development-\wwwroot\css\app.css
+C:\Users\cc\Journal-App-Application-Development-\wwwroot\js\quill-editor.js
 C:\Users\cc\Journal-App-Application-Development-\wwwroot\css\bootstrap\bootstrap.min.css
 C:\Users\cc\Journal-App-Application-Development-\wwwroot\css\bootstrap\bootstrap.min.css.map
 C:\Users\cc\Journal-App-Application-Development-\wwwroot\index.html
-C:\Users\cc\Journal-App-Application-Development-\wwwroot\js\quill-editor.js
-C:\Users\cc\Journal-App-Application-Development-\wwwroot\js\theme.js
+C:\Users\cc\Journal-App-Application-Development-\wwwroot\js\analyticsCharts.js

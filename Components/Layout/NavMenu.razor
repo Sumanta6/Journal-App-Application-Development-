@@ -1,68 +1,77 @@
 ﻿@using System.Globalization
 @using Journalix.Services
 @using Journalix.Models
+
 @inject JournalService JournalService
+@inject Journalix.Services.AuthState AuthState
 @inject NavigationManager Navigation
 
+<div class="sidebar">
 
-<div class="top-row navbar navbar-dark">
-    <div class="brand-area">
-        <div class="brand-icon">📘</div>
-        <div>
-            <div class="brand-title">Journalix</div>
-            <div class="brand-date">
-                @DateTime.Now.ToString("dddd, MMMM dd, yyyy", CultureInfo.InvariantCulture)
+    <!-- HEADER -->
+    <div class="sidebar-header">
+        <div class="app-icon">✨</div>
+
+        <div class="app-info">
+            <div class="app-title">Journalix</div>
+            <div class="app-date">
+                @DateTime.Now.ToString("MMMM dd, yyyy", CultureInfo.InvariantCulture)
             </div>
         </div>
     </div>
-</div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+    <!-- STREAK -->
+    @if (StreakStats?.CurrentStreak > 0)
+    {
+        <div class="streak-pill">
+            🔥 @StreakStats.CurrentStreak day streak
+        </div>
+    }
 
-<div class="nav-scrollable">
-    <nav class="nav-menu">
+    <!-- NAVIGATION -->
+    <nav class="nav-list">
 
-        <!-- 🔥 STREAK BADGE (ONLY IF STARTED) -->
-        @if (StreakStats?.CurrentStreak > 0)
-        {
-            <div class="nav-streak-badge">
-                🔥 @StreakStats.CurrentStreak day streak!
-            </div>
-        }
-
-        <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
-            🏠 <span>Home</span>
+        <NavLink href="/" Match="NavLinkMatch.All" class="nav-item">
+            🏠 <span>Dashboard</span>
         </NavLink>
 
-        <NavLink href="/calendar" class="nav-link">
-            📅 <span>Calendar</span>
-        </NavLink>
-
-        <NavLink href="/write" class="nav-link">
+        <NavLink href="/write" class="nav-item">
             ✍ <span>Write</span>
         </NavLink>
 
-        <NavLink href="/entries" class="nav-link">
+        <NavLink href="/entries" class="nav-item">
             📘 <span>Entries</span>
         </NavLink>
 
-        <NavLink href="/search" class="nav-link">
+        <NavLink href="/calendar" class="nav-item">
+            📅 <span>Calendar</span>
+        </NavLink>
+
+        <NavLink href="/search" class="nav-item">
             🔍 <span>Search</span>
         </NavLink>
 
-        <NavLink href="/analytics" class="nav-link">
+        <NavLink href="/analytics" class="nav-item">
             📊 <span>Analytics</span>
         </NavLink>
 
-        <NavLink href="/settings" class="nav-link">
+        <NavLink href="/settings" class="nav-item">
             ⚙ <span>Settings</span>
         </NavLink>
 
     </nav>
+
+    <!-- FOOTER -->
+    <div class="sidebar-footer">
+        <button class="nav-item logout" @onclick="Logout">
+            🔒 <span>Lock Journal</span>
+        </button>
+    </div>
+
 </div>
 
 @code {
-    StreakStats? StreakStats;
+    private StreakStats? StreakStats;
 
     protected override async Task OnInitializedAsync()
     {
@@ -81,10 +90,14 @@
         StreakStats = await JournalService.GetStreakStatsAsync();
     }
 
+    private void Logout()
+    {
+        AuthState.Lock();
+        Navigation.NavigateTo("/auth", true);
+    }
+
     public void Dispose()
     {
         JournalService.StreakChanged -= OnStreakChanged;
     }
 }
-
-

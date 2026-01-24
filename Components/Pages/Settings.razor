@@ -1,16 +1,22 @@
 ﻿@page "/settings"
+
 @inject IJSRuntime JS
+@inject Journalix.Services.AuthState AuthState
+@inject Journalix.Services.JournalService JournalService
+@inject Journalix.Services.PdfExportService PdfExportService
 
 <div class="settings-wrapper">
     <div class="settings-container">
 
-        <!-- Header -->
+        <!-- HEADER -->
         <div class="settings-header">
             <h1>Settings</h1>
             <p>Manage your journal preferences</p>
         </div>
 
-        <!-- Appearance -->
+        <!-- ===============================
+             APPEARANCE
+        =============================== -->
         <div class="settings-card">
             <div class="card-header">
                 <span class="icon">🎨</span>
@@ -23,17 +29,18 @@
                     <p>Switch between light and dark themes</p>
                 </div>
 
-                <!-- SAFE TOGGLE -->
                 <label class="switch">
                     <input type="checkbox"
                            checked="@IsDark"
-                           @onclick="ToggleTheme" />
+                           @onchange="ToggleTheme" />
                     <span class="slider"></span>
                 </label>
             </div>
         </div>
 
-        <!-- Security -->
+        <!-- ===============================
+             SECURITY
+        =============================== -->
         <div class="settings-card">
             <div class="card-header">
                 <span class="icon">🔒</span>
@@ -42,25 +49,32 @@
 
             <div class="form-group">
                 <label>Current PIN</label>
-                <input type="password" placeholder="Enter current PIN" disabled />
+                <input type="password" maxlength="4" @bind="CurrentPin" />
             </div>
 
             <div class="form-group">
                 <label>New PIN</label>
-                <input type="password" placeholder="Enter new PIN" disabled />
+                <input type="password" maxlength="4" @bind="NewPin" />
             </div>
 
             <div class="form-group">
                 <label>Confirm New PIN</label>
-                <input type="password" placeholder="Confirm new PIN" disabled />
+                <input type="password" maxlength="4" @bind="ConfirmPin" />
             </div>
 
-            <button class="primary-btn" disabled>
-                🔐 Change PIN (Coming soon)
+            @if (!string.IsNullOrEmpty(Message))
+            {
+                <p class="@MessageClass">@Message</p>
+            }
+
+            <button class="primary-btn" @onclick="ChangePin">
+                🔐 Change PIN
             </button>
         </div>
 
-        <!-- Export -->
+        <!-- ===============================
+             EXPORT (NOW WORKING)
+        =============================== -->
         <div class="settings-card">
             <div class="card-header">
                 <span class="icon">📄</span>
@@ -68,58 +82,129 @@
             </div>
 
             <p class="card-desc">
-                Export your journal entries to a professionally formatted PDF document.
+                Export your journal entries as a professionally formatted PDF.
             </p>
 
             <div class="date-row">
                 <div class="form-group">
                     <label>From Date</label>
-                    <input type="date" disabled />
+                    <input type="date" @bind="FromDate" />
                 </div>
 
                 <div class="form-group">
                     <label>To Date</label>
-                    <input type="date" disabled />
+                    <input type="date" @bind="ToDate" />
                 </div>
             </div>
 
-            <button class="primary-btn" disabled>
-                ⬇ Export to PDF (Coming soon)
+            <button class="primary-btn" @onclick="ExportPdf">
+                ⬇ Export to PDF
             </button>
+
+            @if (!string.IsNullOrEmpty(ExportMessage))
+            {
+                <p class="@ExportMessageClass">@ExportMessage</p>
+            }
         </div>
 
     </div>
 </div>
 
 @code {
-    private bool IsDark;
-    private bool _loaded;
+
+    /* ===============================
+       THEME
+    =============================== */
+    bool IsDark;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && !_loaded)
+        if (firstRender)
         {
-            _loaded = true;
-
-            var theme = await JS.InvokeAsync<string>(
-                "localStorage.getItem", "journalix-theme");
-
+            var theme = await JS.InvokeAsync<string>("theme.load");
             IsDark = theme == "dark";
             StateHasChanged();
         }
     }
 
-    async Task ToggleTheme()
+    async Task ToggleTheme(ChangeEventArgs e)
     {
-        IsDark = !IsDark;
+        IsDark = (bool)e.Value!;
+        await JS.InvokeVoidAsync("theme.set", IsDark ? "dark" : "light");
+    }
 
-        if (IsDark)
+    /* ===============================
+       PIN
+    =============================== */
+    string CurrentPin = "";
+    string NewPin = "";
+    string ConfirmPin = "";
+    string Message = "";
+    string MessageClass = "";
+
+    void ChangePin()
+    {
+        Message = "";
+
+        if (NewPin.Length != 4)
         {
-            await JS.InvokeVoidAsync("setTheme", "dark");
+            Message = "❌ PIN must be exactly 4 digits";
+            MessageClass = "error-text";
+            return;
         }
-        else
+
+        if (NewPin != ConfirmPin)
         {
-            await JS.InvokeVoidAsync("setTheme", "light");
+            Message = "❌ New PINs do not match";
+            MessageClass = "error-text";
+            return;
         }
+
+        if (!AuthState.ChangePin(CurrentPin, NewPin))
+        {
+            Message = "❌ Current PIN is incorrect";
+            MessageClass = "error-text";
+            return;
+        }
+
+        Message = "✅ PIN changed successfully";
+        MessageClass = "success-text";
+
+        CurrentPin = NewPin = ConfirmPin = "";
+    }
+
+    /* ===============================
+       EXPORT
+    =============================== */
+    DateTime FromDate = DateTime.Today.AddDays(-7);
+    DateTime ToDate = DateTime.Today;
+
+    string ExportMessage = "";
+    string ExportMessageClass = "";
+
+    async Task ExportPdf()
+    {
+        ExportMessage = "";
+
+        var entries = await JournalService.GetAllEntriesAsync();
+
+        var filtered = entries
+            .Where(e =>
+                DateTime.TryParse(e.DateText, out var d) &&
+                d.Date >= FromDate.Date &&
+                d.Date <= ToDate.Date)
+            .ToList();
+
+        if (!filtered.Any())
+        {
+            ExportMessage = "❌ No entries found for the selected date range.";
+            ExportMessageClass = "error-text";
+            return;
+        }
+
+        PdfExportService.Export(filtered, FromDate, ToDate);
+
+        ExportMessage = "✅ PDF exported successfully to your Documents folder.";
+        ExportMessageClass = "success-text";
     }
 }

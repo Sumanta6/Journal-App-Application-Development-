@@ -12,12 +12,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>50qm406fei</Fingerprint>
-      <Integrity>2y4jKqRX5WuKykN3YYjMpAYokVyA+bHsBQfhJTs6OA4=</Integrity>
+      <Fingerprint>nr868j4axp</Fingerprint>
+      <Integrity>HZo0vlTVy1SFSmhtNNJwFMCrXAPcqrEk8U/3C9NYPoI=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>6156</FileLength>
-      <LastWriteTime>Fri, 23 Jan 2026 16:31:39 GMT</LastWriteTime>
+      <FileLength>13104</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 07:21:31 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\bootstrap\bootstrap.min.css'))">
@@ -72,12 +72,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>29azivzplq</Fingerprint>
-      <Integrity>prwACgw90dYAckeE17fbL6YTUEL7hdv4ZJZxmEu9Gn0=</Integrity>
+      <Fingerprint>wb83oi2fq0</Fingerprint>
+      <Integrity>7MwWcHn0eSEi+jRjukarKemd8FeTTXW/2RtO7M2VHsU=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>1437</FileLength>
-      <LastWriteTime>Fri, 23 Jan 2026 15:51:21 GMT</LastWriteTime>
+      <FileLength>1615</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 07:53:31 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\index.html'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\Journalix.styles.css'))">
@@ -92,13 +92,33 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName>ScopedCss</AssetTraitName>
       <AssetTraitValue>ApplicationBundle</AssetTraitValue>
-      <Fingerprint>r25vb82qj9</Fingerprint>
-      <Integrity>jSkT562ZNVydlTVZBpPWyigjr72/MAYQsY9Ufux9Xhc=</Integrity>
+      <Fingerprint>t6wddqo066</Fingerprint>
+      <Integrity>y8asu9lenLmo3C3oNiD2Lms3twbYmIPan4V2AYgxdyA=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>49558</FileLength>
-      <LastWriteTime>Fri, 23 Jan 2026 16:32:00 GMT</LastWriteTime>
+      <FileLength>52736</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 08:10:21 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\Journalix.styles.css'))</OriginalItemSpec>
+    </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\analyticsCharts.js'))">
+      <SourceType>Package</SourceType>
+      <SourceId>Journalix</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>/</BasePath>
+      <RelativePath>js/analyticsCharts.js</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>d61r3gux4u</Fingerprint>
+      <Integrity>tYGQ5SWkGEoJyKpeVDiko6G+Z1dIAgJTRj3pcpZbFiI=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <FileLength>2034</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 07:59:54 GMT</LastWriteTime>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\analyticsCharts.js'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\quill-editor.js'))">
       <SourceType>Package</SourceType>
@@ -132,12 +152,12 @@
       <RelatedAsset></RelatedAsset>
       <AssetTraitName></AssetTraitName>
       <AssetTraitValue></AssetTraitValue>
-      <Fingerprint>4x1nteijx2</Fingerprint>
-      <Integrity>eH6zIOrRaQ9q2WxxX/qG2qGjJCAN6ODhyr88GQYN+wc=</Integrity>
+      <Fingerprint>6qc8ipz4ix</Fingerprint>
+      <Integrity>bnjr+/g3xLkZgd+VNdi9OvBMOcmBJ7LqMehSKq0St38=</Integrity>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <FileLength>547</FileLength>
-      <LastWriteTime>Fri, 23 Jan 2026 16:11:13 GMT</LastWriteTime>
+      <FileLength>483</FileLength>
+      <LastWriteTime>Sat, 24 Jan 2026 07:35:29 GMT</LastWriteTime>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\theme.js'))</OriginalItemSpec>
     </StaticWebAsset>
   </ItemGroup>
