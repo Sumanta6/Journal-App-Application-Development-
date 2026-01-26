@@ -3,46 +3,48 @@ using Journalix.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
+namespace Journalix;
 
-namespace Journalix
+public static class MauiProgram
 {
-    public static class MauiProgram
+    public static MauiApp CreateMauiApp()
     {
-        public static MauiApp CreateMauiApp()
-        {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                });
-            builder.Services.AddMauiBlazorWebView();
-            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "journalix.db");
+        var builder = MauiApp.CreateBuilder();
 
-            builder.Services.AddSingleton<AuthState>();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+            });
 
-            builder.Services.AddSingleton<PdfExportService>();
-
-
-
-            builder.Services.AddDbContext<JournalDbContext>(options =>
-                options.UseSqlite($"Filename={dbPath}")
-            );
-            builder.Services.AddScoped<JournalService>();
-            builder.Services.AddDbContext<JournalDbContext>(options =>
-    options.UseSqlite($"Filename={dbPath}")
-);
-
-            builder.Services.AddScoped<JournalService>();
-
+        builder.Services.AddMauiBlazorWebView();
 
 #if DEBUG
-            builder.Services.AddBlazorWebViewDeveloperTools();
-    		builder.Logging.AddDebug();
+        builder.Services.AddBlazorWebViewDeveloperTools();
+        builder.Logging.AddDebug();
 #endif
 
-            return builder.Build();
-        }
+        // ✅ DEFINE dbPath FIRST
+        var dbPath = Path.Combine(
+            FileSystem.AppDataDirectory,
+            "journalix.db"
+        );
+
+        // ✅ DbContext (SCOPED – correct)
+        builder.Services.AddDbContext<JournalDbContext>(options =>
+            options.UseSqlite($"Filename={dbPath}")
+        );
+
+        // ✅ AuthState MUST be SCOPED (NOT singleton)
+        builder.Services.AddScoped<AuthState>();
+
+        // ✅ JournalService depends on AuthState → SCOPED
+        builder.Services.AddScoped<JournalService>();
+
+        // ✅ PdfExport can be singleton (no user state)
+        builder.Services.AddSingleton<PdfExportService>();
+
+        return builder.Build();
     }
 }

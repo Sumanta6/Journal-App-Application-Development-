@@ -1,0 +1,30 @@
+﻿@page "/change-pin"
+@inject Journalix.Services.AuthState AuthState
+
+<div>
+    <h3>Change PIN</h3>
+
+    <input type="password" placeholder="Current PIN" @bind="_currentPin" />
+    <br />
+    <input type="password" placeholder="New PIN" @bind="_newPin" />
+    <br />
+
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <p>@_message</p>
+    }
+
+    <button @onclick="UpdatePin">Update PIN</button>
+</div>
+
+@code {
+    private string _currentPin = "";
+    private string _newPin = "";
+    private string _message = "";
+
+    private async Task UpdatePin()
+    {
+        var success = await AuthState.ChangePin(_currentPin, _newPin);
+        _message = success ? "PIN updated successfully" : "Incorrect PIN";
+    }
+}

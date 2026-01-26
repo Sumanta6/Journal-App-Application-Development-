@@ -67,13 +67,13 @@
                 <p class="@MessageClass">@Message</p>
             }
 
-            <button class="primary-btn" @onclick="ChangePin">
+            <button class="primary-btn" @onclick="ChangePinAsync">
                 🔐 Change PIN
             </button>
         </div>
 
         <!-- ===============================
-             EXPORT (NOW WORKING)
+             EXPORT
         =============================== -->
         <div class="settings-card">
             <div class="card-header">
@@ -142,7 +142,7 @@
     string Message = "";
     string MessageClass = "";
 
-    void ChangePin()
+    async Task ChangePinAsync()
     {
         Message = "";
 
@@ -160,7 +160,9 @@
             return;
         }
 
-        if (!AuthState.ChangePin(CurrentPin, NewPin))
+        var success = await AuthState.ChangePin(CurrentPin, NewPin);
+
+        if (!success)
         {
             Message = "❌ Current PIN is incorrect";
             MessageClass = "error-text";

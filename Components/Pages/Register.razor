@@ -1,0 +1,92 @@
+﻿@page "/register"
+@layout Journalix.Components.Layout.AuthLayout
+
+@inject NavigationManager Nav
+@inject Journalix.Services.AuthState AuthState
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <div class="auth-icon">📝</div>
+
+        <h2>Create Account</h2>
+        <p class="subtitle">Register with email & PIN</p>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" @bind="_email" />
+        </div>
+
+        <div class="input-group">
+            <label>PIN</label>
+            <input type="password" maxlength="4" @bind="_pin" />
+        </div>
+
+        <div class="input-group">
+            <label>Confirm PIN</label>
+            <input type="password" maxlength="4" @bind="_confirmPin" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <p class="error-text">❌ @_error</p>
+        }
+
+        <button class="primary-btn" @onclick="RegisterUser">
+            Register
+        </button>
+
+        <p class="footer-text">
+            Already have an account?
+            <a @onclick="GoToLogin">Login</a>
+        </p>
+
+    </div>
+</div>
+
+@code {
+    private string _email = string.Empty;
+    private string _pin = string.Empty;
+    private string _confirmPin = string.Empty;
+    private string _error = string.Empty;
+
+    private async Task RegisterUser()
+    {
+        _error = "";
+
+        if (string.IsNullOrWhiteSpace(_email) ||
+            string.IsNullOrWhiteSpace(_pin))
+        {
+            _error = "Email and PIN are required";
+            return;
+        }
+
+        if (_pin.Length != 4)
+        {
+            _error = "PIN must be exactly 4 digits";
+            return;
+        }
+
+        if (_pin != _confirmPin)
+        {
+            _error = "PINs do not match";
+            return;
+        }
+
+        bool success = await AuthState.RegisterAsync(_email, _pin);
+
+        if (success)
+        {
+            Nav.NavigateTo("/auth", replace: true);
+        }
+        else
+        {
+            _error = "Email already registered";
+        }
+    }
+
+    private void GoToLogin()
+    {
+        Nav.NavigateTo("/auth", replace: true);
+    }
+}

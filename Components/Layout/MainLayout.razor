@@ -1,6 +1,8 @@
 ﻿@inherits LayoutComponentBase
 @inject NavigationManager Nav
 @inject Journalix.Services.AuthState AuthState
+@inject NavigationManager Nav
+
 
 <div class="layout-root">
     <aside class="sidebar">
@@ -29,7 +31,7 @@
             return;
 
         // 🔒 Block only once if locked
-        if (!AuthState.IsUnlocked)
+        if (!AuthState.IsAuthenticated)
         {
             Nav.NavigateTo("/auth", true);
         }

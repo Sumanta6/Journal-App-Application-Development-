@@ -31,7 +31,7 @@
     <!-- NAVIGATION -->
     <nav class="nav-list">
 
-        <NavLink href="/" Match="NavLinkMatch.All" class="nav-item">
+        <NavLink href="/home" Match="NavLinkMatch.All" class="nav-item">
             🏠 <span>Dashboard</span>
         </NavLink>
 
@@ -64,7 +64,7 @@
     <!-- FOOTER -->
     <div class="sidebar-footer">
         <button class="nav-item logout" @onclick="Logout">
-            🔒 <span>Lock Journal</span>
+            🚪 <span>Logout</span>
         </button>
     </div>
 
@@ -92,7 +92,7 @@
 
     private void Logout()
     {
-        AuthState.Lock();
+        AuthState.Logout();
         Navigation.NavigateTo("/auth", true);
     }
 

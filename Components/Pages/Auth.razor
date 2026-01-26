@@ -8,53 +8,63 @@
 <div class="auth-wrapper">
     <div class="auth-card">
 
-        <div class="auth-icon">📘</div>
-
-        <h2>Unlock Your Journal</h2>
-        <p class="subtitle">Enter your PIN to access your journal</p>
+        <div class="auth-header">
+            <div class="auth-logo">📘</div>
+            <h1>Unlock Your Journal</h1>
+            <p>Login with your email and PIN</p>
+        </div>
 
         <div class="input-group">
-            <label>Enter PIN</label>
+            <label>Email</label>
+            <input type="email" @bind="_email" />
+        </div>
 
-            <input type="password"
-                   maxlength="4"
-                   inputmode="numeric"
-                   autocomplete="off"
-                   placeholder="••••"
-                   @bind="_pin" />
+        <div class="input-group">
+            <label>PIN</label>
+            <input type="password" maxlength="4" @bind="_pin" />
         </div>
 
         @if (_invalid)
         {
-            <p class="error-text">❌ Invalid PIN</p>
+            <p class="error-text">❌ Invalid email or PIN</p>
         }
 
-        <button class="primary-btn" @onclick="Unlock">
-            Unlock Journal
+        <button class="primary-btn" @onclick="LoginUser">
+            Login
         </button>
 
         <p class="footer-text">
-            Your journal is stored locally on this device
+            Don’t have an account?
+            <a @onclick="GoToRegister">Register</a>
         </p>
 
     </div>
 </div>
 
 @code {
-    private string _pin = "";
+    private string _email = string.Empty;
+    private string _pin = string.Empty;
     private bool _invalid;
 
-    void Unlock()
+    private async Task LoginUser()
     {
         _invalid = false;
 
-        if (AuthState.Unlock(_pin))
+        bool success = await AuthState.LoginAsync(_email, _pin);
+
+        if (success)
         {
-            Nav.NavigateTo("/home", true);
+            // ✅ go to dashboard
+            Nav.NavigateTo("/home", replace: true);
         }
         else
         {
             _invalid = true;
         }
+    }
+
+    private void GoToRegister()
+    {
+        Nav.NavigateTo("/register", replace: true);
     }
 }

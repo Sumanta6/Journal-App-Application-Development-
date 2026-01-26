@@ -1,92 +1,113 @@
-﻿using System.Security.Cryptography;
-using System.Text;
+﻿using Journalix.Data;
+using Journalix.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Maui.Storage;
+using System.Security.Cryptography;
+using System.Text;
 
-namespace Journalix.Services
+namespace Journalix.Services;
+
+public class AuthState
 {
-    public class AuthState
+    private readonly JournalDbContext _db;
+
+    private const string LoggedInUserKey = "journalix_logged_user_id";
+
+    public int? CurrentUserId { get; private set; }
+
+    public bool IsAuthenticated => CurrentUserId.HasValue;
+
+    public AuthState(JournalDbContext db)
     {
-        private const string PinKey = "journalix_pin";
+        _db = db;
 
-        public bool IsUnlocked { get; private set; }
-
-        public AuthState()
+        // Restore login on app start
+        if (Preferences.ContainsKey(LoggedInUserKey))
         {
-            // 🔒 ALWAYS require PIN on app start
-            IsUnlocked = false;
+            CurrentUserId = Preferences.Get(LoggedInUserKey, 0);
         }
+    }
 
-        /* ===============================
-           UNLOCK
-        =============================== */
-        public bool Unlock(string pin)
-        {
-            if (string.IsNullOrWhiteSpace(pin) || pin.Length != 4)
-                return false;
+    /* ===============================
+       REGISTER
+    =============================== */
+    public async Task<bool> RegisterAsync(string email, string pin)
+    {
+        email = email.Trim().ToLower();
 
-            var storedHash = Preferences.Get(PinKey, string.Empty);
-
-            // First run → set PIN
-            if (string.IsNullOrEmpty(storedHash))
-            {
-                SavePin(pin);
-                IsUnlocked = true;
-                return true;
-            }
-
-            if (Hash(pin) == storedHash)
-            {
-                IsUnlocked = true;
-                return true;
-            }
-
+        if (await _db.Users.AnyAsync(u => u.Email == email))
             return false;
-        }
 
-        /* ===============================
-           CHANGE PIN
-        =============================== */
-        public bool ChangePin(string currentPin, string newPin)
+        var user = new User
         {
-            var storedHash = Preferences.Get(PinKey, string.Empty);
+            Email = email,
+            PinHash = Hash(pin)
+        };
 
-            if (Hash(currentPin) != storedHash)
-                return false;
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync();
 
-            SavePin(newPin);
-            return true;
-        }
+        return true;
+    }
 
-        /* ===============================
-           LOGOUT / LOCK
-        =============================== */
-        public void Lock()
-        {
-            IsUnlocked = false;
-        }
 
-        /* ===============================
-           RESET (DEV / FORGOT PIN)
-        =============================== */
-        public void Reset()
-        {
-            Preferences.Remove(PinKey);
-            IsUnlocked = false;
-        }
+    /* ===============================
+       LOGIN
+    =============================== */
+    public async Task<bool> LoginAsync(string email, string pin)
+    {
+        email = email.Trim().ToLower();
+        var hash = Hash(pin);
 
-        /* ===============================
-           HELPERS
-        =============================== */
-        private void SavePin(string pin)
-        {
-            Preferences.Set(PinKey, Hash(pin));
-        }
+        var user = await _db.Users
+            .FirstOrDefaultAsync(u => u.Email == email && u.PinHash == hash);
 
-        private static string Hash(string input)
-        {
-            using var sha = SHA256.Create();
-            return Convert.ToBase64String(
-                sha.ComputeHash(Encoding.UTF8.GetBytes(input)));
-        }
+        if (user == null)
+            return false;
+
+        CurrentUserId = user.Id;
+        Preferences.Set(LoggedInUserKey, user.Id);
+
+        return true;
+    }
+
+    /* ===============================
+       LOGOUT
+    =============================== */
+    public void Logout()
+    {
+        CurrentUserId = null;
+        Preferences.Remove(LoggedInUserKey);
+    }
+
+    /* ===============================
+       CHANGE PIN
+    =============================== */
+    public async Task<bool> ChangePin(string currentPin, string newPin)
+    {
+        if (!IsAuthenticated)
+            return false;
+
+        var user = await _db.Users.FindAsync(CurrentUserId);
+        if (user == null)
+            return false;
+
+        if (user.PinHash != Hash(currentPin))
+            return false;
+
+        user.PinHash = Hash(newPin);
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
+    /* ===============================
+       HELPERS
+    =============================== */
+    private static string Hash(string input)
+    {
+        using var sha = SHA256.Create();
+        return Convert.ToBase64String(
+            sha.ComputeHash(Encoding.UTF8.GetBytes(input)));
     }
 }

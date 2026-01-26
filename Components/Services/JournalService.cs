@@ -4,17 +4,20 @@ using Journalix.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Text.RegularExpressions;
-
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 namespace Journalix.Services;
 
 public class JournalService
 {
     private readonly JournalDbContext _db;
+    private readonly AuthState _auth;
 
-    public JournalService(JournalDbContext db)
+    public JournalService(JournalDbContext db, AuthState auth)
     {
         _db = db;
+        _auth = auth;
         _db.Database.EnsureCreated();
+
     }
 
     public event Action? StreakChanged;
@@ -27,7 +30,9 @@ public class JournalService
         var today = DateTime.Today;
 
         bool exists = await _db.JournalEntries
-            .AnyAsync(e => e.CreatedAt.Date == today);
+    .AnyAsync(e =>
+        e.UserId == _auth.CurrentUserId &&
+        e.CreatedAt.Date == today);
 
         if (exists)
             return false;
@@ -36,13 +41,15 @@ public class JournalService
         {
             Title = model.Title,
             Content = model.Content,
-            Date = model.Date,
+            Date = model.Date == default ? DateTime.Today : model.Date,
             PrimaryMood = model.PrimaryMood,
             SecondaryMoods = model.SecondaryMoods,
             Tags = model.Tags,
             Category = model.Category,
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.Now,
+            UserId = _auth.CurrentUserId!.Value
         };
+
 
         _db.JournalEntries.Add(entity);
         await _db.SaveChangesAsync();
@@ -57,18 +64,20 @@ public class JournalService
     public async Task<List<JournalEntryDisplayModel>> GetAllEntriesAsync()
     {
         return await _db.JournalEntries
-            .AsNoTracking()
-            .OrderByDescending(e => e.CreatedAt)
-            .Select(e => new JournalEntryDisplayModel
-            {
-                Id = e.Id,
-                Title = e.Title,
-                Preview = BuildPreview(e.Content),
-                DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
-                MoodEmoji = e.PrimaryMood ?? "—",
-                Category = e.Category
-            })
-            .ToListAsync();
+    .AsNoTracking()
+    .Where(e => e.UserId == _auth.CurrentUserId)
+    .OrderByDescending(e => e.CreatedAt)
+    .Select(e => new JournalEntryDisplayModel
+    {
+        Id = e.Id,
+        Title = e.Title,
+        Preview = BuildPreview(e.Content),
+        DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
+        MoodEmoji = e.PrimaryMood ?? "—",
+        Category = e.Category
+    })
+    .ToListAsync();
+
     }
     private static string BuildPreview(string? html, int maxLength = 120)
     {
@@ -99,7 +108,10 @@ public class JournalService
         List<string> moods,
         List<string> tags)
     {
-        var query = _db.JournalEntries.AsNoTracking().AsQueryable();
+        var query = _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(searchText))
             query = query.Where(e =>
@@ -142,7 +154,11 @@ public class JournalService
     // =========================
     public async Task<JournalEntryViewModel?> GetEntryByIdAsync(int id)
     {
-        var entity = await _db.JournalEntries.FindAsync(id);
+        var entity = await _db.JournalEntries
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                e.UserId == _auth.CurrentUserId);
         if (entity == null) return null;
 
         return new JournalEntryViewModel
@@ -164,7 +180,10 @@ public class JournalService
     // =========================
     public async Task UpdateEntryAsync(JournalEntryViewModel model)
     {
-        var entity = await _db.JournalEntries.FindAsync(model.Id);
+        var entity = await _db.JournalEntries
+            .FirstOrDefaultAsync(e =>
+                e.Id == model.Id &&
+                e.UserId == _auth.CurrentUserId);
         if (entity == null) return;
 
         entity.Title = model.Title;
@@ -184,7 +203,10 @@ public class JournalService
     // =========================
     public async Task DeleteEntryAsync(int id)
     {
-        var entity = await _db.JournalEntries.FindAsync(id);
+        var entity = await _db.JournalEntries
+            .FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                e.UserId == _auth.CurrentUserId);
         if (entity == null) return;
 
         _db.JournalEntries.Remove(entity);
@@ -199,11 +221,13 @@ public class JournalService
     public async Task<StreakStats> GetStreakStatsAsync()
     {
         var dates = await _db.JournalEntries
-            .AsNoTracking()
-            .Select(e => e.CreatedAt.Date)
-            .Distinct()
-            .OrderBy(d => d)
-            .ToListAsync();
+    .AsNoTracking()
+    .Where(e => e.UserId == _auth.CurrentUserId)
+    .Select(e => e.CreatedAt.Date)
+    .Distinct()
+    .OrderBy(d => d)
+    .ToListAsync();
+
 
         if (!dates.Any()) return new StreakStats();
 
@@ -249,7 +273,8 @@ public class JournalService
     public async Task<string?> GetMostFrequentMoodAsync()
     {
         return await _db.JournalEntries
-            .AsNoTracking()
+    .AsNoTracking()
+    .Where(e => e.UserId == _auth.CurrentUserId)
             .Where(e => !string.IsNullOrWhiteSpace(e.PrimaryMood))
             .GroupBy(e => e.PrimaryMood!)
             .OrderByDescending(g => g.Count())
@@ -262,6 +287,7 @@ public class JournalService
         return await _db.JournalEntries
             .AsNoTracking()
             .Where(e => !string.IsNullOrWhiteSpace(e.PrimaryMood))
+            .Where(e => e.UserId == _auth.CurrentUserId)
             .GroupBy(e => e.PrimaryMood!)
             .Select(g => new MoodStat
             {
@@ -275,7 +301,8 @@ public class JournalService
     public async Task<List<TagStat>> GetTopTagsAsync()
     {
         var entries = await _db.JournalEntries
-            .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId)
+                    .AsNoTracking()
             .Where(e => !string.IsNullOrWhiteSpace(e.Tags))
             .Select(e => e.Tags!)
             .ToListAsync();
@@ -297,7 +324,8 @@ public class JournalService
     public async Task<List<WritingStat>> GetWritingActivityAsync()
     {
         var data = await _db.JournalEntries
-            .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId)
+                    .AsNoTracking()
             .Where(e => !string.IsNullOrWhiteSpace(e.Content))
             .Select(e => new
             {
@@ -336,6 +364,7 @@ public class JournalService
     {
         var entries = await _db.JournalEntries
             .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId)
             .Select(e => new
             {
                 Date = e.CreatedAt.Date,
@@ -358,7 +387,10 @@ public class JournalService
     {
         return await _db.JournalEntries
             .AsNoTracking()
-            .Where(e => e.CreatedAt.Year == year && e.CreatedAt.Month == month)
+.Where(e =>
+    e.UserId == _auth.CurrentUserId &&
+    e.CreatedAt.Year == year &&
+    e.CreatedAt.Month == month)
             .GroupBy(e => e.CreatedAt.Date)
             .Select(g => new
             {

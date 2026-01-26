@@ -122,7 +122,7 @@
 @code {
     protected override void OnInitialized()
     {
-        if (!AuthState.IsUnlocked)
+        if (!AuthState.IsAuthenticated)
         {
             Nav.NavigateTo("/auth", true);
         }
