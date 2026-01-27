@@ -14,6 +14,8 @@ public class AuthState
     private const string LoggedInUserKey = "journalix_logged_user_id";
 
     public int? CurrentUserId { get; private set; }
+    public string? CurrentUserEmail { get; private set; }
+    public int AutoLockMinutes { get; private set; } = 0;
 
     public bool IsAuthenticated => CurrentUserId.HasValue;
 
@@ -25,6 +27,29 @@ public class AuthState
         if (Preferences.ContainsKey(LoggedInUserKey))
         {
             CurrentUserId = Preferences.Get(LoggedInUserKey, 0);
+            
+            // Try to load email if authenticated
+            if (CurrentUserId > 0)
+            {
+                var user = _db.Users.AsNoTracking().FirstOrDefault(u => u.Id == CurrentUserId);
+                if (user != null)
+                {
+                    CurrentUserEmail = user.Email;
+                    AutoLockMinutes = user.AutoLockMinutes;
+                }
+            }
+        }
+    }
+
+    public async Task UpdateAutoLock(int minutes)
+    {
+        if (!IsAuthenticated) return;
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == CurrentUserId);
+        if (user != null)
+        {
+            user.AutoLockMinutes = minutes;
+            this.AutoLockMinutes = minutes;
+            await _db.SaveChangesAsync();
         }
     }
 
@@ -66,6 +91,7 @@ public class AuthState
             return false;
 
         CurrentUserId = user.Id;
+        CurrentUserEmail = user.Email;
         Preferences.Set(LoggedInUserKey, user.Id);
 
         return true;
@@ -77,6 +103,7 @@ public class AuthState
     public void Logout()
     {
         CurrentUserId = null;
+        CurrentUserEmail = null;
         Preferences.Remove(LoggedInUserKey);
     }
 

@@ -47,6 +47,24 @@
                 <h3>Security</h3>
             </div>
 
+            <div class="setting-row">
+                <div>
+                    <strong>Auto-Lock App</strong>
+                    <p>Lock the app after a period of inactivity</p>
+                </div>
+
+                <select class="settings-select" @bind="AutoLockMinutes" @bind:after="SaveAutoLock">
+                    <option value="0">Never</option>
+                    <option value="2">2 minutes</option>
+                    <option value="5">5 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">1 hour</option>
+                </select>
+            </div>
+
+            <div class="divider"></div>
+
             <div class="form-group">
                 <label>Current PIN</label>
                 <input type="password" maxlength="4" @bind="CurrentPin" />
@@ -123,6 +141,7 @@
         {
             var theme = await JS.InvokeAsync<string>("theme.load");
             IsDark = theme == "dark";
+            AutoLockMinutes = AuthState.AutoLockMinutes;
             StateHasChanged();
         }
     }
@@ -131,6 +150,22 @@
     {
         IsDark = (bool)e.Value!;
         await JS.InvokeVoidAsync("theme.set", IsDark ? "dark" : "light");
+    }
+
+    /* ===============================
+       SECURITY
+    =============================== */
+    int AutoLockMinutes;
+
+    async Task SaveAutoLock()
+    {
+        await AuthState.UpdateAutoLock(AutoLockMinutes);
+        Message = "✅ Auto-lock updated";
+        MessageClass = "success-text";
+        StateHasChanged();
+        await Task.Delay(2000);
+        Message = "";
+        StateHasChanged();
     }
 
     /* ===============================

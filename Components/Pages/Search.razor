@@ -20,7 +20,8 @@
                    @oninput="OnSearchInput" />
 
             <button class="filter-btn" @onclick="ToggleFilters">
-                Filters
+                <span class="filter-icon">@(ShowFilters ? "✕" : "☰")</span>
+                @(ShowFilters ? "Hide Filters" : "Show Filters")
                 @if (ActiveFilterCount > 0)
                 {
                     <span class="filter-count">@ActiveFilterCount</span>
@@ -65,11 +66,10 @@
                     <label>Category</label>
                     <select value="@Category" @onchange="OnCategoryChanged">
                         <option value="">All categories</option>
-                        <option>Personal</option>
-                        <option>Work</option>
-                        <option>Health</option>
-                        <option>Travel</option>
-                        <option>Reflection</option>
+                        @foreach (var cat in JournalMetadata.Categories)
+                        {
+                            <option>@cat</option>
+                        }
                     </select>
                 </div>
 
@@ -155,7 +155,7 @@
 
 @code {
     string SearchText = "";
-    bool ShowFilters = false;
+    bool ShowFilters = true;
     bool HasSearched = false;
 
     DateTime? FromDate;
@@ -170,18 +170,27 @@
     string? FromDateString => FromDate?.ToString("yyyy-MM-dd");
     string? ToDateString => ToDate?.ToString("yyyy-MM-dd");
 
-    List<string> Moods = new()
-    {
-        "😊 Happy","🎉 Excited","😌 Relaxed","🙏 Grateful","💪 Confident",
-        "😐 Calm","🤔 Thoughtful","🧐 Curious","💭 Nostalgic","😶 Bored",
-        "😢 Sad","😠 Angry","😰 Stressed","😔 Lonely","😟 Anxious"
-    };
+    List<string> Moods => JournalMetadata.Moods;
 
-    List<string> Tags = new()
+    List<string> Tags = new();
+
+    protected override async Task OnInitializedAsync()
     {
-        "Work","Career","Studies","Family","Health","Fitness",
-        "Travel","Reflection","Finance","Self-care","Music","Reading"
-    };
+        // Start with predefined tags
+        var allTags = JournalMetadata.PredefinedTags.ToList();
+        
+        // Add any custom tags used in entries
+        var userTags = await JournalService.GetAllUserTagsAsync();
+        foreach (var tag in userTags)
+        {
+            if (!allTags.Any(t => string.Equals(t, tag, StringComparison.OrdinalIgnoreCase)))
+            {
+                allTags.Add(tag);
+            }
+        }
+
+        Tags = allTags.OrderBy(t => t).ToList();
+    }
 
     int ActiveFilterCount =>
         (FromDate.HasValue ? 1 : 0) +

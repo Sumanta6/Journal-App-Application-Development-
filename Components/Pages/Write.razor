@@ -68,6 +68,7 @@
             <input class="tag-input"
                    placeholder="Add custom tag and press Enter"
                    @bind="NewTag"
+                   @bind:event="oninput"
                    @onkeydown="HandleTagKey" />
 
             <!-- All Tags -->
@@ -133,35 +134,17 @@
     /* ============================
        MOODS
     ============================ */
-    List<string> Moods = new()
-    {
-        "😊 Happy","🎉 Excited","😌 Relaxed","🙏 Grateful","💪 Confident",
-        "😐 Calm","🤔 Thoughtful","🧐 Curious","💭 Nostalgic","😶 Bored",
-        "😢 Sad","😠 Angry","😰 Stressed","😔 Lonely","😟 Anxious"
-    };
+    List<string> Moods => JournalMetadata.Moods;
 
     /* ============================
-       PRE-BUILT TAGS
+       TAGS
     ============================ */
-    List<string> AllTags = new()
-    {
-        "Work","Career","Studies","Family","Friends","Relationships",
-        "Health","Fitness","Personal Growth","Self-care","Hobbies",
-        "Travel","Nature","Finance","Spirituality",
-        "Birthday","Holiday","Vacation","Celebration",
-        "Exercise","Reading","Writing","Cooking","Meditation","Yoga",
-        "Music","Shopping","Parenting","Projects","Planning","Reflection"
-    };
+    List<string> AllTags = JournalMetadata.PredefinedTags.ToList();
 
     /* ============================
        CATEGORIES
     ============================ */
-    List<string> Categories = new()
-    {
-        "Personal","Work","Health","Relationships",
-        "Goals","Gratitude","Dreams","Ideas",
-        "Travel","Reflection","Finance","Spirituality"
-    };
+    List<string> Categories => JournalMetadata.Categories;
 
     /* ============================
        LIFECYCLE
@@ -186,12 +169,17 @@
 
             SelectedTags = string.IsNullOrWhiteSpace(Entry.Tags)
                 ? new()
-                : Entry.Tags.Split(',').ToHashSet();
+                : Entry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                            .ToHashSet();
 
-            // Merge existing custom tags
+            // Merge existing custom tags into display list
             foreach (var tag in SelectedTags)
-                if (!AllTags.Contains(tag))
+            {
+                if (!AllTags.Any(t => string.Equals(t, tag, StringComparison.OrdinalIgnoreCase)))
+                {
                     AllTags.Add(tag);
+                }
+            }
         }
     }
 
@@ -211,16 +199,34 @@
     ============================ */
     void HandleTagKey(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(NewTag))
+        if (e.Key == "Enter")
         {
-            var tag = NewTag.Trim();
-
-            if (!AllTags.Contains(tag))
-                AllTags.Add(tag);
-
-            SelectedTags.Add(tag);
-            NewTag = "";
+            AddCurrentTag();
         }
+    }
+
+    void AddCurrentTag()
+    {
+        if (string.IsNullOrWhiteSpace(NewTag)) return;
+
+        var tag = NewTag.Trim();
+        
+        // Case-insensitive check for AllTags display list
+        if (!AllTags.Any(t => string.Equals(t, tag, StringComparison.OrdinalIgnoreCase)))
+        {
+            AllTags.Add(tag);
+        }
+
+        // Add to selection (HashSet will handle exact match deduplication, 
+        // but we'll manually ensure case consistency)
+        var existing = SelectedTags.FirstOrDefault(t => string.Equals(t, tag, StringComparison.OrdinalIgnoreCase));
+        if (existing == null)
+        {
+            SelectedTags.Add(tag);
+        }
+        
+        NewTag = "";
+        StateHasChanged();
     }
 
     void ToggleTag(string tag)
@@ -255,9 +261,19 @@
             return;
         }
 
+        // Capture any pending tag that wasn't "Entered"
+        if (!string.IsNullOrWhiteSpace(NewTag))
+        {
+            var pendingTag = NewTag.Trim();
+            if (!SelectedTags.Any(t => string.Equals(t, pendingTag, StringComparison.OrdinalIgnoreCase)))
+            {
+                 SelectedTags.Add(pendingTag);
+            }
+        }
+
         Entry.PrimaryMood = PrimaryMood!;
         Entry.SecondaryMoods = string.Join(",", SecondaryMoods);
-        Entry.Tags = string.Join(",", SelectedTags);
+        Entry.Tags = string.Join(",", SelectedTags.Select(t => t.Trim()));
 
         if (IsEditMode)
             await JournalService.UpdateEntryAsync(Entry);

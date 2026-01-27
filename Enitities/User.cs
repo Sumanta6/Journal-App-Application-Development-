@@ -12,6 +12,8 @@ namespace Journalix.Entities
         [Required]
         public string PinHash { get; set; } = string.Empty;
 
+        public int AutoLockMinutes { get; set; } = 0; // 0 = Disabled
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

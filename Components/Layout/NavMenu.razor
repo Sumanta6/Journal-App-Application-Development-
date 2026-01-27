@@ -4,7 +4,9 @@
 
 @inject JournalService JournalService
 @inject Journalix.Services.AuthState AuthState
+@inject Journalix.Services.UIService UIService
 @inject NavigationManager Navigation
+@implements IDisposable
 
 <div class="sidebar">
 
@@ -55,6 +57,10 @@
             📊 <span>Analytics</span>
         </NavLink>
 
+        <NavLink href="/all-journals" class="nav-item">
+            🌍 <span>All Journals</span>
+        </NavLink>
+
         <NavLink href="/settings" class="nav-item">
             ⚙ <span>Settings</span>
         </NavLink>
@@ -63,15 +69,32 @@
 
     <!-- FOOTER -->
     <div class="sidebar-footer">
-        <button class="nav-item logout" @onclick="Logout">
+        <button class="nav-item logout" @onclick="ShowLogoutConfirm">
             🚪 <span>Logout</span>
         </button>
+
+        <div class="user-profile">
+            <div class="user-avatar">👤</div>
+            <div class="user-info">
+                <span class="user-name">@DisplayName</span>
+            </div>
+        </div>
     </div>
 
 </div>
 
 @code {
     private StreakStats? StreakStats;
+
+    private string DisplayName
+    {
+        get
+        {
+            var email = AuthState.CurrentUserEmail;
+            if (string.IsNullOrWhiteSpace(email)) return "User";
+            return email.Split('@')[0];
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -90,10 +113,9 @@
         StreakStats = await JournalService.GetStreakStatsAsync();
     }
 
-    private void Logout()
+    private void ShowLogoutConfirm() 
     {
-        AuthState.Logout();
-        Navigation.NavigateTo("/auth", true);
+        UIService.ShowLogoutModal();
     }
 
     public void Dispose()

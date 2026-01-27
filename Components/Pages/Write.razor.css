@@ -47,14 +47,14 @@
     color: var(--text-main);
 }
 
-    .title-input::placeholder {
-        color: var(--text-muted);
-    }
+.title-input::placeholder {
+    color: var(--text-muted);
+}
 
-    .title-input:focus {
-        outline: none;
-        border-color: var(--accent);
-    }
+.title-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
 
 /* =====================================================
    CARD (EDITOR / GROUPS)
@@ -105,16 +105,16 @@
     color: var(--text-soft);
 }
 
-    .chip.active {
-        background: var(--accent-soft);
-        border-color: var(--accent);
-        color: var(--accent);
-    }
+.chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
 
-    .chip.negative {
-        border-color: #ef4444;
-        color: #ef4444;
-    }
+.chip.negative {
+    border-color: #ef4444;
+    color: #ef4444;
+}
 
 /* =====================================================
    TAG INPUT & SELECT

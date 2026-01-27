@@ -16,18 +16,8 @@
     <!-- HEADER -->
     <div class="analytics-header">
         <div>
-            <h1>Analytics</h1>
-            <p>Insights into your journaling journey</p>
-        </div>
-
-        <div class="range-buttons">
-            @foreach (var range in Ranges)
-            {
-                <button class="range-btn @(ActiveRange == range ? "active" : "")"
-                        @onclick="() => ChangeRange(range)">
-                    @range
-                </button>
-            }
+            <h1>Dashboard Analytics</h1>
+            <p>A comprehensive overview of your journaling patterns</p>
         </div>
     </div>
 
@@ -35,84 +25,111 @@
     <div class="stats-grid">
 
         <div class="stat-card">
-            <span>Total Entries</span>
-            <h2>@TotalEntries</h2>
+            <div class="stat-icon">📚</div>
+            <div class="stat-info">
+                <span>Total Entries</span>
+                <h2>@TotalEntries</h2>
+            </div>
         </div>
 
         <div class="stat-card">
-            <span>Current Streak</span>
-            <h2>@(StreakStats?.CurrentStreak ?? 0)</h2>
+            <div class="stat-icon yellow">🔥</div>
+            <div class="stat-info">
+                <span>Current Streak</span>
+                <h2>@(StreakStats?.CurrentStreak ?? 0)</h2>
+            </div>
         </div>
 
         <div class="stat-card">
-            <span>Longest Streak</span>
-            <h2>@(StreakStats?.LongestStreak ?? 0)</h2>
+            <div class="stat-icon blue">🏆</div>
+            <div class="stat-info">
+                <span>Best Streak</span>
+                <h2>@(StreakStats?.LongestStreak ?? 0)</h2>
+            </div>
         </div>
 
         <div class="stat-card">
-            <span>Most Frequent Mood</span>
-            <h2>@(MostFrequentMood ?? "—")</h2>
+            <div class="stat-icon green">✨</div>
+            <div class="stat-info">
+                <span>Top Mood</span>
+                <h2>@(MostFrequentMood ?? "—")</h2>
+            </div>
         </div>
 
     </div>
 
-    <!-- CHARTS -->
-    <div class="analytics-grid">
-
+    <!-- MAIN ANALYTICS GRID -->
+    <div class="dashboard-grid">
+        
+        <!-- Column 1: Moods -->
         <div class="analytics-card">
-            <h3>🟦 Mood Distribution</h3>
-            <canvas id="moodChart" height="220"></canvas>
+            <div class="card-header">
+                <span class="card-icon">🎭</span>
+                <h3>Mood Distribution</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="moodChart"></canvas>
+            </div>
         </div>
 
+        <!-- Column 2: Tags -->
         <div class="analytics-card">
-            <h3># Most Used Tags</h3>
-            <canvas id="tagChart" height="220"></canvas>
+            <div class="card-header">
+                <span class="card-icon">🏷️</span>
+                <h3>Most Used Tags</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="tagChart"></canvas>
+            </div>
         </div>
 
-    </div>
+        <!-- Full Width: Writing Activity -->
+        <div class="analytics-card full-width">
+            <div class="card-header">
+                <span class="card-icon">📈</span>
+                <h3>Writing Activity (Word Count)</h3>
+            </div>
+            <div class="chart-container large">
+                <canvas id="wordChart"></canvas>
+            </div>
+        </div>
 
-    <!-- WRITING ACTIVITY -->
-    <div class="analytics-card large">
-        <h3>📊 Writing Activity</h3>
-        <canvas id="wordChart" height="260"></canvas>
-    </div>
-
-    <!-- MISSED DAYS (ALWAYS MEANINGFUL) -->
-    <div class="analytics-card large">
-
-        @if (MissedDays.Count > 0)
-        {
-            <h3>🚫 Missed Days</h3>
-
-            <div class="missed-days">
-                @foreach (var day in MissedDays)
+        <!-- Missed Days / Consistency Section -->
+        <div class="analytics-card full-width subtle">
+             <div class="card-header">
+                <span class="card-icon">📅</span>
+                <h3>Consistency Insights</h3>
+            </div>
+            
+            <div class="consistency-content">
+                @if (MissedDays.Count > 0)
                 {
-                    <span class="missed-pill">
-                        @day.ToString("MMM dd")
-                    </span>
+                    <p class="meta-info">Days where you missed recording your thoughts:</p>
+                    <div class="missed-days-list">
+                        @foreach (var day in MissedDays.OrderByDescending(d => d).Take(15))
+                        {
+                            <span class="missed-tag">@day.ToString("MMM dd")</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="success-banner">
+                        <span class="confetti">🎉</span>
+                        <div class="success-info">
+                            <h4>Perfect Alignment</h4>
+                            <p>You haven't missed a single day since your first entry. Incredible dedication! 🔥</p>
+                        </div>
+                    </div>
                 }
             </div>
-        }
-        else
-        {
-            <h3>🎉 Perfect Consistency</h3>
-            <p class="success-text">
-                You haven’t missed a single day since you started journaling.
-                Keep the streak alive 🔥
-            </p>
-        }
+        </div>
 
     </div>
 
 </div>
 
 @code {
-
-    /* =========================
-       RANGE
-    ========================= */
-    List<string> Ranges = new() { "7 Days", "30 Days", "3 Months", "1 Year", "All Time" };
-    string ActiveRange = "30 Days";
 
     /* =========================
        DATA
@@ -159,11 +176,6 @@
         );
     }
 
-    async Task ChangeRange(string range)
-    {
-        ActiveRange = range;
-        await LoadAnalytics();
-    }
 
     async Task LoadAnalytics()
     {

@@ -70,23 +70,40 @@
     border: 1px solid var(--border);
     cursor: pointer;
     font-size: 14px;
+    font-weight: 500;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     color: var(--text-main);
+    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
     .filter-btn:hover {
         background: var(--accent-soft);
+        border-color: var(--accent);
+        transform: translateY(-1px);
     }
+
+    .filter-btn:active {
+        transform: translateY(0);
+    }
+
+.filter-icon {
+    font-size: 16px;
+    line-height: 1;
+}
 
 /* Filter count badge */
 .filter-count {
     background: var(--accent);
     color: #020617;
     font-size: 12px;
-    padding: 2px 8px;
+    font-weight: 600;
+    padding: 3px 9px;
     border-radius: 999px;
+    min-width: 20px;
+    text-align: center;
 }
 
 /* ======================================================
@@ -96,9 +113,22 @@
 .filter-card {
     background: var(--bg-card);
     border-radius: 18px;
-    padding: 18px 20px;
+    padding: 20px 22px;
     border: 1px solid var(--border);
     margin-bottom: 18px;
+    animation: slideDown 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .filter-header {
@@ -118,9 +148,17 @@
     background: none;
     border: none;
     color: #ef4444;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
 }
+
+    .clear-btn:hover {
+        background: rgba(239, 68, 68, 0.1);
+    }
 
 /* Filter rows */
 .filter-row {
@@ -140,12 +178,21 @@
     .filter-row input,
     .filter-section select {
         width: 100%;
-        padding: 10px 12px;
-        border-radius: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
         border: 1px solid var(--border);
         background: var(--bg-input);
         color: var(--text-main);
+        font-size: 14px;
+        transition: all 0.2s ease;
+        outline: none;
     }
+
+        .filter-row input:focus,
+        .filter-section select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+        }
 
 .filter-section {
     margin-bottom: 14px;
@@ -162,25 +209,35 @@
 }
 
 .chip {
-    padding: 6px 12px;
+    padding: 8px 14px;
     border-radius: 999px;
     border: 1px solid var(--border);
-    background: var(--bg-card);
+    background: var(--bg-input);
     font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
     color: var(--text-soft);
+    transition: all 0.2s ease;
+    user-select: none;
 }
 
-    .chip.active {
-        background: var(--accent-soft);
+    .chip:hover {
         border-color: var(--accent);
-        color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    .chip.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #020617;
+        font-weight: 600;
     }
 
     .chip.tag.active {
-        background: color-mix(in srgb, var(--accent) 20%, transparent);
+        background: var(--accent);
         border-color: var(--accent);
-        color: var(--accent);
+        color: #020617;
+        font-weight: 600;
     }
 
 /* ======================================================

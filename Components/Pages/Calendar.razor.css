@@ -57,19 +57,19 @@
     cursor: pointer;
 }
 
-    .calendar-cell.has-entry:hover {
-        transform: translateY(-2px);
-    }
+.calendar-cell.has-entry:hover {
+    transform: translateY(-2px);
+}
 
 /* 🟡 Past date, NO entry */
 .calendar-cell.past-hover {
     cursor: default;
 }
 
-    .calendar-cell.past-hover:hover {
-        background: var(--accent-soft);
-        outline: 2px dashed var(--border);
-    }
+.calendar-cell.past-hover:hover {
+    background: var(--accent-soft);
+    outline: 2px dashed var(--border);
+}
 
 /* 🔵 Today */
 .calendar-cell.today {
@@ -137,9 +137,9 @@
     transition: background 0.2s ease;
 }
 
-    .nav-btn:hover {
-        background: var(--accent-soft);
-    }
+.nav-btn:hover {
+    background: var(--accent-soft);
+}
 
 /* Today button */
 .today-btn {
@@ -154,9 +154,9 @@
     transition: transform 0.2s ease;
 }
 
-    .today-btn:hover {
-        transform: translateY(-1px);
-    }
+.today-btn:hover {
+    transform: translateY(-1px);
+}
 
 /* =====================================================
    WEEKDAYS
@@ -203,19 +203,19 @@
     display: inline-block;
 }
 
-    /* Has entry */
-    .legend.has {
-        background: #22c55e;
-    }
+/* Has entry */
+.legend.has {
+    background: #22c55e;
+}
 
-    /* Today */
-    .legend.today {
-        background: transparent;
-        border: 2px solid var(--accent);
-    }
+/* Today */
+.legend.today {
+    background: transparent;
+    border: 2px solid var(--accent);
+}
 
-    /* No entry */
-    .legend.empty {
-        background: var(--bg-input);
-        border: 1px solid var(--border);
-    }
+/* No entry */
+.legend.empty {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+}

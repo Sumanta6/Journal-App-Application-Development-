@@ -16,6 +16,13 @@ public class JournalEntry
     public string Category { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? UpdatedAt { get; set; }
+
+    // Visibility control (default: false = Private for user privacy)
+    public bool IsPublic { get; set; } = false;
+
+    // Pinning control (limit: max 2 per user)
+    public bool IsPinned { get; set; } = false;
 
     public int UserId { get; set; }
     public User User { get; set; } = null!;

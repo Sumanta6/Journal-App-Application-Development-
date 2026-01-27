@@ -8,4 +8,6 @@ public class JournalEntryDisplayModel
     public string DateText { get; set; } = string.Empty; // 👈 ONLY DATE INFO
     public string MoodEmoji { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
+    public bool IsPublic { get; set; }
+    public bool IsPinned { get; set; }
 }

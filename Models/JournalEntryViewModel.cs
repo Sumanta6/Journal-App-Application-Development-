@@ -12,10 +12,13 @@ public class JournalEntryViewModel
     public string PrimaryMood { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }   
+    public DateTime? UpdatedAt { get; set; }
 
     public string SecondaryMoods { get; set; } = string.Empty;
 
     public string Tags { get; set; } = string.Empty;
 
     public string Category { get; set; } = string.Empty;
+
+    public bool IsPublic { get; set; } = false;
 }

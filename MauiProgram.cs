@@ -44,6 +44,8 @@ public static class MauiProgram
 
         // ✅ PdfExport can be singleton (no user state)
         builder.Services.AddSingleton<PdfExportService>();
+        builder.Services.AddSingleton<UIService>();
+        builder.Services.AddScoped<InactivityService>();
 
         return builder.Build();
     }

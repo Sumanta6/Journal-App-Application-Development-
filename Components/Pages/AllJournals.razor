@@ -1,0 +1,191 @@
+@page "/all-journals"
+
+@using Journalix.Models
+@inject Journalix.Services.JournalService JournalService
+@inject NavigationManager Nav
+
+<div class="all-journals-wrapper">
+    <div class="all-journals-container">
+        
+        <!-- Header -->
+        <div class="header">
+            <h2>🌍 All Journals</h2>
+            <p>Discover and read public journal entries from our community</p>
+        </div>
+
+        <!-- Filters -->
+        <!-- Filters -->
+        <div class="filters">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input class="filter-input"
+                       placeholder="Filter by tag..."
+                       @bind="TagFilter"
+                       @bind:event="oninput"
+                        />
+            </div>
+            
+            @if (!string.IsNullOrWhiteSpace(TagFilter))
+            {
+                <button class="clear-btn" @onclick="ClearFilters">Clear</button>
+            }
+        </div>
+
+        <!-- Public Entries -->
+        @if (IsLoading)
+        {
+            <div class="loading">
+                <p>Loading public journals...</p>
+            </div>
+        }
+        else if (PublicEntries.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="icon">📚</div>
+                <h3>No public journals yet</h3>
+                <p>Be the first to share your journey!</p>
+            </div>
+        }
+        else
+        {
+            <div class="entries-grid">
+                @foreach (var entry in PublicEntries)
+                {
+                    <div class="public-entry-card clickable" @onclick="() => OpenReader(entry)">
+                        <div class="entry-author">
+                            <span class="author-icon">👤</span>
+                            <span class="author-name">@entry.AuthorEmail</span>
+                        </div>
+
+                        <h3 class="entry-title">@entry.Title</h3>
+                        <span class="entry-date">@entry.DateText</span>
+
+                        <div class="entry-preview">
+                            @entry.Preview...
+                        </div>
+
+                        <div class="entry-meta">
+                            <span class="mood">@entry.MoodEmoji</span>
+                            @if (!string.IsNullOrWhiteSpace(entry.Category))
+                            {
+                                <span class="category">@entry.Category</span>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(entry.Tags))
+                        {
+                            <div class="tags">
+                                @foreach (var tag in entry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).Take(3))
+                                {
+                                    <span class="tag">#@tag.Trim()</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- READ-ONLY MODAL -->
+        @if (SelectedEntry != null)
+        {
+            <div class="modal-overlay" @onclick="CloseReader">
+                <div class="modal-container" @onclick:stopPropagation>
+                    <button class="close-modal" @onclick="CloseReader">✕</button>
+                    
+                    <div class="modal-scroll-area">
+                        <div class="modal-header-info">
+                            <div class="author-badge">
+                                <span class="author-icon">👤</span>
+                                <div>
+                                    <div class="badge-label">Published by</div>
+                                    <div class="badge-value">@SelectedEntry.AuthorEmail</div>
+                                </div>
+                            </div>
+                            <div class="date-badge">
+                                <div class="badge-label">Journal Date</div>
+                                <div class="badge-value">@SelectedEntry.DateText</div>
+                            </div>
+                        </div>
+
+                        <h1 class="modal-title">@SelectedEntry.Title</h1>
+
+                        <div class="modal-meta">
+                            <span class="meta-item mood">@SelectedEntry.PrimaryMood</span>
+                            @if (!string.IsNullOrWhiteSpace(SelectedEntry.Category))
+                            {
+                                <span class="meta-item category">@SelectedEntry.Category</span>
+                            }
+                        </div>
+
+                        <div class="modal-content">
+                            @((MarkupString)SelectedEntry.Content)
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(SelectedEntry.Tags))
+                        {
+                            <div class="modal-tags">
+                                @foreach (var tag in SelectedEntry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                                {
+                                    <span class="tag-chip">#@tag.Trim()</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="done-btn" @onclick="CloseReader">Close </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    List<PublicJournalDisplayModel> PublicEntries = new();
+    List<PublicJournalDisplayModel> AllPublicEntries = new();
+    string TagFilter = "";
+    bool IsLoading = true;
+
+    // Modal State
+    PublicJournalDisplayModel? SelectedEntry;
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+        AllPublicEntries = await JournalService.GetPublicEntriesAsync();
+        PublicEntries = AllPublicEntries;
+        IsLoading = false;
+    }
+
+    void OpenReader(PublicJournalDisplayModel entry)
+    {
+        SelectedEntry = entry;
+    }
+
+    void CloseReader()
+    {
+        SelectedEntry = null;
+    }
+
+    void ApplyFilters()
+    {
+        if (string.IsNullOrWhiteSpace(TagFilter))
+        {
+            PublicEntries = AllPublicEntries;
+        }
+        else
+        {
+            PublicEntries = AllPublicEntries
+                .Where(e => e.Tags.Contains(TagFilter, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    void ClearFilters()
+    {
+        TagFilter = "";
+        PublicEntries = AllPublicEntries;
+    }
+}

@@ -46,6 +46,7 @@ public class JournalService
             SecondaryMoods = model.SecondaryMoods,
             Tags = model.Tags,
             Category = model.Category,
+            IsPublic = model.IsPublic,
             CreatedAt = DateTime.Now,
             UserId = _auth.CurrentUserId!.Value
         };
@@ -64,20 +65,22 @@ public class JournalService
     public async Task<List<JournalEntryDisplayModel>> GetAllEntriesAsync()
     {
         return await _db.JournalEntries
-    .AsNoTracking()
-    .Where(e => e.UserId == _auth.CurrentUserId)
-    .OrderByDescending(e => e.CreatedAt)
-    .Select(e => new JournalEntryDisplayModel
-    {
-        Id = e.Id,
-        Title = e.Title,
-        Preview = BuildPreview(e.Content),
-        DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
-        MoodEmoji = e.PrimaryMood ?? "—",
-        Category = e.Category
-    })
-    .ToListAsync();
-
+            .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId)
+            .OrderByDescending(e => e.IsPinned)
+            .ThenByDescending(e => e.CreatedAt)
+            .Select(e => new JournalEntryDisplayModel
+            {
+                Id = e.Id,
+                Title = e.Title,
+                Preview = BuildPreview(e.Content),
+                DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
+                MoodEmoji = e.PrimaryMood ?? "—",
+                Category = e.Category,
+                IsPublic = e.IsPublic,
+                IsPinned = e.IsPinned
+            })
+            .ToListAsync();
     }
     private static string BuildPreview(string? html, int maxLength = 120)
     {
@@ -136,7 +139,8 @@ public class JournalService
                 tags.Any(t => e.Tags.Contains(t)));
 
         return await query
-            .OrderByDescending(e => e.CreatedAt)
+            .OrderByDescending(e => e.IsPinned)
+            .ThenByDescending(e => e.CreatedAt)
             .Select(e => new JournalEntryDisplayModel
             {
                 Id = e.Id,
@@ -144,7 +148,8 @@ public class JournalService
                 Preview = BuildPreview(e.Content),
                 DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
                 MoodEmoji = e.PrimaryMood ?? "—",
-                Category = e.Category
+                Category = e.Category,
+                IsPinned = e.IsPinned
             })
             .ToListAsync();
     }
@@ -166,11 +171,13 @@ public class JournalService
             Id = entity.Id,
             Title = entity.Title,
             Content = entity.Content ?? "",
-            CreatedAt = entity.CreatedAt,   // ✅ FIX
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
             PrimaryMood = entity.PrimaryMood,
             SecondaryMoods = entity.SecondaryMoods,
             Tags = entity.Tags,
-            Category = entity.Category
+            Category = entity.Category,
+            IsPublic = entity.IsPublic
         };
     }
 
@@ -193,6 +200,8 @@ public class JournalService
         entity.SecondaryMoods = model.SecondaryMoods;
         entity.Tags = model.Tags;
         entity.Category = model.Category;
+        entity.IsPublic = model.IsPublic;
+        entity.UpdatedAt = DateTime.Now;
 
         await _db.SaveChangesAsync();
         StreakChanged?.Invoke();
@@ -298,18 +307,31 @@ public class JournalService
             .ToListAsync();
     }
 
-    public async Task<List<TagStat>> GetTopTagsAsync()
+    public async Task<List<string>> GetAllUserTagsAsync()
     {
         var entries = await _db.JournalEntries
-            .Where(e => e.UserId == _auth.CurrentUserId)
-                    .AsNoTracking()
-            .Where(e => !string.IsNullOrWhiteSpace(e.Tags))
+            .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId && !string.IsNullOrWhiteSpace(e.Tags))
             .Select(e => e.Tags!)
             .ToListAsync();
 
         return entries
-            .SelectMany(tags => tags.Split(',', StringSplitOptions.RemoveEmptyEntries))
-            .Select(tag => tag.Trim())
+            .SelectMany(tags => tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Distinct()
+            .OrderBy(t => t)
+            .ToList();
+    }
+
+    public async Task<List<TagStat>> GetTopTagsAsync()
+    {
+        var entries = await _db.JournalEntries
+            .AsNoTracking()
+            .Where(e => e.UserId == _auth.CurrentUserId && !string.IsNullOrWhiteSpace(e.Tags))
+            .Select(e => e.Tags!)
+            .ToListAsync();
+
+        return entries
+            .SelectMany(tags => tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             .GroupBy(tag => tag)
             .Select(g => new TagStat
             {
@@ -400,4 +422,77 @@ public class JournalService
             .ToDictionaryAsync(x => x.Date, x => x.EntryId);
     }
 
+    // =========================
+    // PUBLIC JOURNALS
+    // =========================
+    public async Task<List<PublicJournalDisplayModel>> GetPublicEntriesAsync(
+        string? tagFilter = null,
+        int? authorFilter = null)
+    {
+        var query = _db.JournalEntries
+            .AsNoTracking()
+            .Include(e => e.User)
+            .Where(e => e.IsPublic == true);  // SECURITY: Only public entries
+
+        if (!string.IsNullOrWhiteSpace(tagFilter))
+            query = query.Where(e => e.Tags.Contains(tagFilter));
+
+        if (authorFilter.HasValue)
+            query = query.Where(e => e.UserId == authorFilter.Value);
+
+        return await query
+            .OrderByDescending(e => e.CreatedAt)
+            .Select(e => new PublicJournalDisplayModel
+            {
+                Id = e.Id,
+                Title = e.Title,
+                Content = e.Content,
+                Preview = BuildPreview(e.Content),
+                AuthorEmail = e.User.Email,
+                AuthorId = e.UserId,
+                CreatedAt = e.CreatedAt,
+                DateText = e.CreatedAt.ToString("MMM dd, yyyy"),
+                PrimaryMood = e.PrimaryMood,
+                MoodEmoji = e.PrimaryMood ?? "—",
+                Category = e.Category,
+                Tags = e.Tags
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> UpdateVisibilityAsync(int id, bool isPublic)
+    {
+        var entity = await _db.JournalEntries
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == _auth.CurrentUserId);
+
+        if (entity == null) return false;
+
+        entity.IsPublic = isPublic;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<(bool Success, string Message)> UpdatePinStatusAsync(int id, bool isPinned)
+    {
+        var entity = await _db.JournalEntries
+            .FirstOrDefaultAsync(e => e.Id == id && e.UserId == _auth.CurrentUserId);
+
+        if (entity == null) return (false, "Entry not found.");
+
+        if (isPinned)
+        {
+            // Check current pin count
+            var pinCount = await _db.JournalEntries
+                .CountAsync(e => e.UserId == _auth.CurrentUserId && e.IsPinned);
+
+            if (pinCount >= 2)
+            {
+                return (false, "You can only pin up to 2 entries.");
+            }
+        }
+
+        entity.IsPinned = isPinned;
+        await _db.SaveChangesAsync();
+        return (true, isPinned ? "Entry pinned successfully." : "Entry unpinned.");
+    }
 }

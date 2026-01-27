@@ -3,3 +3,16 @@ obj/
 .vs/
 *.user
 *.cache
+
+
+# Build folders (do NOT commit)
+bin/
+obj/
+
+# Visual Studio / MAUI
+.vs/
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,8 +1,9 @@
 ﻿@inherits LayoutComponentBase
 @inject NavigationManager Nav
 @inject Journalix.Services.AuthState AuthState
-@inject NavigationManager Nav
-
+@inject Journalix.Services.UIService UIService
+@inject Journalix.Services.InactivityService InactivityService
+@implements IDisposable
 
 <div class="layout-root">
     <aside class="sidebar">
@@ -14,11 +15,113 @@
     </main>
 </div>
 
+@if (_isLocked)
+{
+    <div class="lock-overlay animate-in">
+        <div class="lock-card">
+            <div class="lock-icon">🔒</div>
+            <h2>Session Locked</h2>
+            <p>Your session has been locked due to inactivity.</p>
+            <button class="lock-btn" @onclick="GoToLogin">🔐 Go to Login</button>
+        </div>
+    </div>
+}
+
+@if (_showLogoutModal)
+{
+    <div class="global-modal-overlay">
+        <div class="modal-content">
+            <h3>Log Out?</h3>
+            <p>Are you sure you want to log out of your account?</p>
+            
+            <div class="modal-actions">
+                <button class="modal-btn cancel" @onclick="CancelLogout">Cancel</button>
+                <button class="modal-btn confirm" @onclick="ConfirmLogout">Logout</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_isLoggingOut)
+{
+    <div class="global-modal-overlay">
+        <div class="modal-content">
+            <div class="success-icon" style="font-size: 48px; margin-bottom: 16px;">✌️</div>
+            <h3>See you soon!</h3>
+            <p>You have been logged out successfully.</p>
+        </div>
+    </div>
+}
+
 @code {
     private bool _authChecked;
+    private bool _showLogoutModal = false;
+    private bool _isLoggingOut = false;
+    private bool _isLocked = false;
+    private bool _jsInitialized = false;
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override void OnInitialized()
     {
+        UIService.OnShowLogoutModal += ShowLogoutModal;
+        UIService.OnHideLogoutModal += HideLogoutModal;
+        InactivityService.OnLockApp += LockApp;
+    }
+
+    private void LockApp()
+    {
+        _isLocked = true;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void GoToLogin()
+    {
+        _isLocked = false;
+        AuthState.Logout();
+        Nav.NavigateTo("/auth", true);
+    }
+
+    private void ShowLogoutModal()
+    {
+        _showLogoutModal = true;
+        StateHasChanged();
+    }
+
+    private void HideLogoutModal()
+    {
+        _showLogoutModal = false;
+        StateHasChanged();
+    }
+
+    private void CancelLogout() => UIService.HideLogoutModal();
+
+    private async Task ConfirmLogout()
+    {
+        _showLogoutModal = false;
+        _isLoggingOut = true;
+        StateHasChanged();
+        
+        await Task.Delay(1000); 
+
+        AuthState.Logout();
+        _isLoggingOut = false;
+        Nav.NavigateTo("/auth", true);
+    }
+
+    public void Dispose()
+    {
+        UIService.OnShowLogoutModal -= ShowLogoutModal;
+        UIService.OnHideLogoutModal -= HideLogoutModal;
+        InactivityService.OnLockApp -= LockApp;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_jsInitialized)
+        {
+            _jsInitialized = true;
+            await InactivityService.InitializeAsync();
+        }
+
         if (_authChecked)
             return;
 

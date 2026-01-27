@@ -18,11 +18,19 @@
             </button>
         </div>
 
+        @if (!string.IsNullOrEmpty(FeedbackMessage))
+        {
+            <div class="toast-message @(IsError ? "error" : "success")">
+                @(IsError ? "⚠️" : "✨") @FeedbackMessage
+            </div>
+        }
+
         @if (TotalEntries == 0)
         {
             <div class="empty-card">
+                <div class="empty-icon">📁</div>
                 <h3>No entries yet</h3>
-                <p>Start journaling to see your entries here</p>
+                <p>Start journaling to archive your thoughts and memories.</p>
                 <button @onclick="GoToWrite">Write your first entry</button>
             </div>
         }
@@ -31,25 +39,34 @@
             <div class="entries-list">
                 @foreach (var entry in PagedEntries)
                 {
-                    <div class="entry-card modern"
+                    <div class="entry-card modern @(entry.IsPinned ? "pinned-card" : "")"
                          @onclick="() => OpenDetails(entry.Id)">
 
                         <!-- Top row -->
                         <div class="entry-header-row">
-                            <div>
+                            <div class="title-section">
+                                @if (entry.IsPinned)
+                                {
+                                    <span class="pinned-badge">📌 Pinned</span>
+                                }
                                 <h3>@entry.Title</h3>
                                 <div class="entry-sub">
                                     <span>📅 @entry.DateText</span>
                                 </div>
                             </div>
 
-                            <!-- Tags right -->
-                            @if (!string.IsNullOrWhiteSpace(entry.Category))
-                            {
+                            <div class="actions-right">
+                                <button class="pin-btn @(entry.IsPinned ? "active" : "")" 
+                                        @onclick:stopPropagation="true" 
+                                        @onclick="() => TogglePin(entry)"
+                                        title="@(entry.IsPinned ? "Unpin Entry" : "Pin Entry (Max 2)")">
+                                    @(entry.IsPinned ? "📍" : "📌")
+                                </button>
+                                
                                 <div class="entry-tags">
                                     <span class="tag-chip">@entry.Category</span>
                                 </div>
-                            }
+                            </div>
                         </div>
 
                         <!-- Preview -->
@@ -60,6 +77,16 @@
                         <!-- Bottom row -->
                         <div class="entry-footer">
                             <span class="mood-chip">@entry.MoodEmoji</span>
+                            
+                            <div class="visibility-toggle" @onclick:stopPropagation="true">
+                                <label class="switch">
+                                    <input type="checkbox" checked="@entry.IsPublic" @onchange="(e) => ToggleVisibility(entry, e)" />
+                                    <span class="slider round"></span>
+                                </label>
+                                <span class="visibility-label @(entry.IsPublic ? "public" : "private")">
+                                    @(entry.IsPublic ? "🌍 Public" : "🔒 Private")
+                                </span>
+                            </div>
                         </div>
 
                     </div>
@@ -67,9 +94,9 @@
             </div>
 
             <div class="pagination">
-                <button disabled="@IsFirstPage" @onclick="PrevPage">← Previous</button>
-                <span>Page @CurrentPage of @TotalPages</span>
-                <button disabled="@IsLastPage" @onclick="NextPage">Next →</button>
+                <button disabled="@IsFirstPage" @onclick="PrevPage" class="pag-btn">← Previous</button>
+                <span class="page-info">Page <strong>@CurrentPage</strong> of @TotalPages</span>
+                <button disabled="@IsLastPage" @onclick="NextPage" class="pag-btn">Next →</button>
             </div>
         }
     </div>
@@ -80,6 +107,8 @@
     private int CurrentPage = 1;
 
     private List<JournalEntryDisplayModel> EntryList = new();
+    private string FeedbackMessage = "";
+    private bool IsError = false;
 
     private int TotalEntries => EntryList.Count;
 
@@ -98,6 +127,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadEntries();
+    }
+
+    async Task LoadEntries()
+    {
         EntryList = await JournalService.GetAllEntriesAsync();
     }
 
@@ -107,4 +141,36 @@
     void GoToWrite() => Nav.NavigateTo("/write");
 
     void OpenDetails(int id) => Nav.NavigateTo($"/entries/{id}");
+
+    async Task ToggleVisibility(JournalEntryDisplayModel entry, ChangeEventArgs e)
+    {
+        bool isPublic = (bool)(e.Value ?? false);
+        var success = await JournalService.UpdateVisibilityAsync(entry.Id, isPublic);
+        if (success)
+        {
+            entry.IsPublic = isPublic;
+        }
+    }
+
+    async Task TogglePin(JournalEntryDisplayModel entry)
+    {
+        bool targetPinStatus = !entry.IsPinned;
+        var result = await JournalService.UpdatePinStatusAsync(entry.Id, targetPinStatus);
+        
+        FeedbackMessage = result.Message;
+        IsError = !result.Success;
+
+        if (result.Success)
+        {
+            await LoadEntries();
+            StateHasChanged();
+        }
+
+        // Auto-clear message
+        _ = Task.Run(async () => {
+            await Task.Delay(3000);
+            FeedbackMessage = "";
+            InvokeAsync(StateHasChanged);
+        });
+    }
 }
