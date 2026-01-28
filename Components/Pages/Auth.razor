@@ -2,37 +2,56 @@
 @page "/auth"
 @layout Journalix.Components.Layout.AuthLayout
 
+@* 
+    This page serves as the authentication (login) page.
+    It is accessible via "/" and "/auth" routes.
+    AuthLayout is used to provide a dedicated layout for authentication pages.
+*@
+
 @inject NavigationManager Nav
 @inject Journalix.Services.AuthState AuthState
+
+@* 
+    NavigationManager is used for page redirection.
+    AuthState handles authentication logic such as login validation.
+*@
 
 <div class="auth-wrapper">
     <div class="auth-card">
 
+        <!-- Header section with app branding -->
         <div class="auth-header">
             <div class="auth-logo">📘</div>
             <h1>Unlock Your Journal</h1>
             <p>Login with your email and PIN</p>
         </div>
 
+        <!-- Email input field -->
         <div class="input-group">
             <label>Email</label>
             <input type="email" @bind="_email" />
+            @* Two-way binding captures user email input *@
         </div>
 
+        <!-- PIN input field -->
         <div class="input-group">
             <label>PIN</label>
             <input type="password" maxlength="4" @bind="_pin" />
+            @* PIN is masked and limited to 4 digits for security *@
         </div>
 
+        <!-- Error message displayed when login fails -->
         @if (_invalid)
         {
             <p class="error-text">❌ Invalid email or PIN</p>
         }
 
+        <!-- Login button triggers authentication logic -->
         <button class="primary-btn" @onclick="LoginUser">
             Login
         </button>
 
+        <!-- Navigation link to registration page -->
         <p class="footer-text">
             Don’t have an account?
             <a @onclick="GoToRegister">Register</a>
@@ -42,27 +61,37 @@
 </div>
 
 @code {
+    // Stores the email entered by the user
     private string _email = string.Empty;
+
+    // Stores the PIN entered by the user
     private string _pin = string.Empty;
+
+    // Controls display of invalid login message
     private bool _invalid;
 
+    // Handles login logic when user clicks Login button
     private async Task LoginUser()
     {
+        // Reset error state before attempting login
         _invalid = false;
 
+        // Call authentication service to validate credentials
         bool success = await AuthState.LoginAsync(_email, _pin);
 
         if (success)
         {
-            // ✅ go to dashboard
+            // ✅ Redirect user to home/dashboard on successful login
             Nav.NavigateTo("/home", replace: true);
         }
         else
         {
+            // ❌ Display error message if login fails
             _invalid = true;
         }
     }
 
+    // Redirects user to registration page
     private void GoToRegister()
     {
         Nav.NavigateTo("/register", replace: true);
