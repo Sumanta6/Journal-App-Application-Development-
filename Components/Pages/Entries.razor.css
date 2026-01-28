@@ -41,22 +41,38 @@
 
 /* New Entry Button */
 .new-entry-btn {
-    background: var(--accent);
-    color: #020617;
+    background: #4f46e5;
+    /* Refined indigo */
+    color: #ffffff;
     border: none;
-    padding: 10px 18px;
-    border-radius: 14px;
+    padding: 10px 20px;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    transition: transform 0.2s ease;
+    gap: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
 }
 
-.new-entry-btn:hover {
+.new-entry-btn:hover:not(:disabled) {
+    background: #4338ca;
     transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.new-entry-btn:active:not(:disabled) {
+    transform: translateY(0);
+    background: #3730a3;
+}
+
+.new-entry-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #94a3b8;
+    box-shadow: none;
 }
 
 /* ======================================================
@@ -236,17 +252,25 @@
 }
 
 .pagination button {
-    padding: 8px 14px;
-    border-radius: 10px;
+    padding: 8px 18px;
+    border-radius: 12px;
     border: 1px solid var(--border);
-    background: var(--bg-card);
-    color: var(--text-main);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: all 0.2s ease;
 }
 
 .pagination button:hover:not(:disabled) {
-    background: var(--accent-soft);
+    background: var(--bg-input);
+    border-color: var(--text-muted);
+    color: var(--text-main);
+}
+
+.pagination button:active:not(:disabled) {
+    background: var(--bg-card);
 }
 
 .pagination button:disabled {
@@ -328,20 +352,6 @@
     color: white;
 }
 
-.primary-btn {
-    background: var(--accent);
-    color: #020617;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 14px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-}
-
-.primary-btn:hover {
-    transform: translateY(-2px);
-}
 
 /* ======================================================
    RESPONSIVE

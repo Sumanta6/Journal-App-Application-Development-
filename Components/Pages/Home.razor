@@ -4,98 +4,100 @@
 @inject JournalService JournalService
 @inject NavigationManager Nav
 @inject Journalix.Services.AuthState AuthState
-@inject NavigationManager Nav
 
 
 <div class="home-wrapper">
 
-    <!-- Header -->
-    <div class="home-header">
-        <div>
-            <h1>Welcome!</h1>
-            <p>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</p>
+    <!-- DASHBOARD HEADER -->
+    <header class="home-header">
+        <div class="welcome-info">
+            <h1>Good Day, Reflection</h1>
+            <p>Today is @DateTime.Now.ToString("dddd, MMMM dd, yyyy")</p>
         </div>
 
-        <button class="primary-btn" @onclick="GoToWrite">
-            + Write Today’s Entry
+        <button class="cta-write-btn" @onclick="GoToWrite">
+            <span class="btn-plus">+</span>
+            <span>Write Today’s Entry</span>
         </button>
-    </div>
+    </header>
 
-    <!-- Stats -->
-    <div class="stats-grid">
+    <!-- METRICS OVERVIEW -->
+    <section class="stats-grid">
 
-        <div class="stat-card orange">
-            <span class="icon">🔥</span>
-            <div>
+        <article class="stat-card highlight-streak">
+            <div class="stat-icon-wrapper">🔥</div>
+            <div class="stat-content">
                 <h3>@Streak?.CurrentStreak</h3>
                 <p>Current Streak</p>
-                <small>consecutive days</small>
+                <small>Consecutive Days</small>
             </div>
-        </div>
+        </article>
 
-        <div class="stat-card">
-            <span class="icon">🎯</span>
-            <div>
+        <article class="stat-card">
+            <div class="stat-icon-wrapper">🎯</div>
+            <div class="stat-content">
                 <h3>@Streak?.LongestStreak</h3>
                 <p>Longest Streak</p>
-                <small>personal best</small>
+                <small>Personal Best</small>
             </div>
-        </div>
+        </article>
 
-        <div class="stat-card">
-            <span class="icon">📘</span>
-            <div>
+        <article class="stat-card">
+            <div class="stat-icon-wrapper">📂</div>
+            <div class="stat-content">
                 <h3>@TotalEntries</h3>
                 <p>Total Entries</p>
-                <small>journal entries</small>
+                <small>Chapters Written</small>
             </div>
-        </div>
+        </article>
 
-        <div class="stat-card green">
-            <span class="icon">📈</span>
-            <div>
+        <article class="stat-card highlight-mood">
+            <div class="stat-icon-wrapper">✨</div>
+            <div class="stat-content">
                 <h3>@(MostFrequentMood ?? "—")</h3>
-                <p>Most Frequent Mood</p>
-                <small>@(MostFrequentMood == null ? "start journaling" : "most common")</small>
+                <p>Zen Frequency</p>
+                <small>Most Common Mood</small>
             </div>
-        </div>
+        </article>
 
-    </div>
+    </section>
 
-    <!-- Recent Entries -->
-    <div class="recent-card colorful">
+    <!-- PERSONAL FEED -->
+    <main class="recent-section-card">
         <div class="recent-header">
-            <h2>Recent Entries</h2>
-            <a @onclick="GoToEntries">View all →</a>
+            <h2>Recent Reflections</h2>
+            <a class="view-all-link" @onclick="GoToEntries">
+                View all history <span>→</span>
+            </a>
         </div>
 
         @if (RecentEntries.Count == 0)
         {
-            <div class="empty-state">
-                <div class="icon">📅</div>
-                <h3>No entries yet</h3>
-                <p>Start your journaling journey today!</p>
-                <button class="primary-btn" @onclick="GoToWrite">
-                    Write Your First Entry
+            <div class="empty-dashboard">
+                <div class="icon">📔</div>
+                <h3>Your journal is a blank canvas</h3>
+                <p>Record your first thought today and start building your legacy.</p>
+                <button class="cta-write-btn" style="margin: 0 auto;" @onclick="GoToWrite">
+                    Begin Your Chapter
                 </button>
             </div>
         }
         else
         {
-            @foreach (var entry in RecentEntries)
-            {
-                <div class="recent-entry colorful"
-                     @onclick="() => OpenEntry(entry.Id)">
-                    <div class="entry-dot"></div>
-
-                    <div class="entry-text">
-                        <h4>@entry.Title</h4>
-                        <span>@entry.DateText</span>
+            <div class="entries-list">
+                @foreach (var entry in RecentEntries)
+                {
+                    <div class="entry-item" @onclick="() => OpenEntry(entry.Id)">
+                        <div class="entry-status-dot"></div>
+                        <div class="entry-details">
+                            <h4>@entry.Title</h4>
+                            <span>@entry.DateText</span>
+                        </div>
                     </div>
-                </div>
-            }
+                }
+            </div>
         }
-    </div>
+    </main>
 
 </div>
 
@@ -119,6 +121,7 @@
     void GoToEntries() => Nav.NavigateTo("/entries");
     void OpenEntry(int id) => Nav.NavigateTo($"/entries/{id}");
 }
+
 @code {
     protected override void OnInitialized()
     {

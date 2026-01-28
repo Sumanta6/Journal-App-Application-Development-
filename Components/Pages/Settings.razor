@@ -5,125 +5,136 @@
 @inject Journalix.Services.JournalService JournalService
 @inject Journalix.Services.PdfExportService PdfExportService
 
-<div class="settings-wrapper">
+<div class="settings-wrapper animate-in">
     <div class="settings-container">
 
         <!-- HEADER -->
-        <div class="settings-header">
-            <h1>Settings</h1>
-            <p>Manage your journal preferences</p>
-        </div>
+        <header class="settings-header">
+            <div class="header-icon">⚙️</div>
+            <div class="header-text">
+                <h1>Settings</h1>
+                <p>Personalize your experience and secure your journaling journey.</p>
+            </div>
+        </header>
 
         <!-- ===============================
              APPEARANCE
         =============================== -->
-        <div class="settings-card">
-            <div class="card-header">
-                <span class="icon">🎨</span>
+        <section class="settings-card">
+            <div class="card-title">
+                <span class="dot appearance"></span>
                 <h3>Appearance</h3>
             </div>
-
-            <div class="setting-row">
-                <div>
-                    <strong>Dark Mode</strong>
-                    <p>Switch between light and dark themes</p>
+            
+            <div class="setting-item">
+                <div class="item-info">
+                    <div class="item-label">Dark Mode</div>
+                    <div class="item-desc">Adjust the application's look for eye comfort.</div>
                 </div>
-
-                <label class="switch">
-                    <input type="checkbox"
-                           checked="@IsDark"
-                           @onchange="ToggleTheme" />
-                    <span class="slider"></span>
-                </label>
+                <div class="item-control">
+                    <label class="premium-switch">
+                        <input type="checkbox" checked="@IsDark" @onchange="ToggleTheme" />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
             </div>
-        </div>
+        </section>
 
         <!-- ===============================
              SECURITY
         =============================== -->
-        <div class="settings-card">
-            <div class="card-header">
-                <span class="icon">🔒</span>
-                <h3>Security</h3>
+        <section class="settings-card">
+            <div class="card-title">
+                <span class="dot security"></span>
+                <h3>Security & Privacy</h3>
             </div>
 
-            <div class="setting-row">
-                <div>
-                    <strong>Auto-Lock App</strong>
-                    <p>Lock the app after a period of inactivity</p>
+            <div class="setting-item">
+                <div class="item-info">
+                    <div class="item-label">Auto-Lock Sensitivity</div>
+                    <div class="item-desc">Choose how quickly your session locks after inactivity.</div>
+                </div>
+                <div class="item-control">
+                    <select class="premium-select" @bind="AutoLockMinutes" @bind:after="SaveAutoLock">
+                        <option value="0">Disabled (Not Recommended)</option>
+                        <option value="2">2 minutes (High Security)</option>
+                        <option value="5">5 minutes</option>
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="60">1 hour</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="item-separator"></div>
+
+            <div class="pin-section">
+                <div class="section-subtitle">Update Access PIN</div>
+                
+                <div class="pin-grid">
+                    <div class="form-group">
+                        <label>Current PIN</label>
+                        <input type="password" maxlength="4" @bind="CurrentPin" placeholder="••••" />
+                    </div>
+                    <div class="form-group">
+                        <label>New PIN</label>
+                        <input type="password" maxlength="4" @bind="NewPin" placeholder="••••" />
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm PIN</label>
+                        <input type="password" maxlength="4" @bind="ConfirmPin" placeholder="••••" />
+                    </div>
                 </div>
 
-                <select class="settings-select" @bind="AutoLockMinutes" @bind:after="SaveAutoLock">
-                    <option value="0">Never</option>
-                    <option value="2">2 minutes</option>
-                    <option value="5">5 minutes</option>
-                    <option value="15">15 minutes</option>
-                    <option value="30">30 minutes</option>
-                    <option value="60">1 hour</option>
-                </select>
+                @if (!string.IsNullOrEmpty(Message))
+                {
+                    <div class="status-message @MessageClass">@Message</div>
+                }
+
+                <button class="action-btn security" @onclick="ChangePinAsync">
+                    <span class="btn-icon">🔐</span> Update PIN
+                </button>
             </div>
-
-            <div class="divider"></div>
-
-            <div class="form-group">
-                <label>Current PIN</label>
-                <input type="password" maxlength="4" @bind="CurrentPin" />
-            </div>
-
-            <div class="form-group">
-                <label>New PIN</label>
-                <input type="password" maxlength="4" @bind="NewPin" />
-            </div>
-
-            <div class="form-group">
-                <label>Confirm New PIN</label>
-                <input type="password" maxlength="4" @bind="ConfirmPin" />
-            </div>
-
-            @if (!string.IsNullOrEmpty(Message))
-            {
-                <p class="@MessageClass">@Message</p>
-            }
-
-            <button class="primary-btn" @onclick="ChangePinAsync">
-                🔐 Change PIN
-            </button>
-        </div>
+        </section>
 
         <!-- ===============================
-             EXPORT
+             DATA MANAGEMENT
         =============================== -->
-        <div class="settings-card">
-            <div class="card-header">
-                <span class="icon">📄</span>
-                <h3>Export Journal</h3>
+        <section class="settings-card">
+            <div class="card-title">
+                <span class="dot data"></span>
+                <h3>Data Management</h3>
             </div>
 
-            <p class="card-desc">
-                Export your journal entries as a professionally formatted PDF.
-            </p>
-
-            <div class="date-row">
-                <div class="form-group">
-                    <label>From Date</label>
-                    <input type="date" @bind="FromDate" />
+            <div class="data-section">
+                <div class="item-info">
+                    <div class="item-label">Export Journal Archive</div>
+                    <div class="item-desc">Generate a professional PDF of your entries for backup or printing.</div>
                 </div>
 
-                <div class="form-group">
-                    <label>To Date</label>
-                    <input type="date" @bind="ToDate" />
+                <div class="export-controls">
+                    <div class="date-inputs">
+                        <div class="form-group">
+                            <label>From</label>
+                            <input type="date" @bind="FromDate" />
+                        </div>
+                        <div class="form-group">
+                            <label>To</label>
+                            <input type="date" @bind="ToDate" />
+                        </div>
+                    </div>
+                    
+                    <button class="action-btn data" @onclick="ExportPdf">
+                        <span class="btn-icon">⬇</span> Export PDF
+                    </button>
                 </div>
+
+                @if (!string.IsNullOrEmpty(ExportMessage))
+                {
+                    <div class="status-message @ExportMessageClass">@ExportMessage</div>
+                }
             </div>
-
-            <button class="primary-btn" @onclick="ExportPdf">
-                ⬇ Export to PDF
-            </button>
-
-            @if (!string.IsNullOrEmpty(ExportMessage))
-            {
-                <p class="@ExportMessageClass">@ExportMessage</p>
-            }
-        </div>
+        </section>
 
     </div>
 </div>

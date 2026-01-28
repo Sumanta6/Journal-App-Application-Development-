@@ -103,8 +103,8 @@
 
         <!-- Actions -->
         <div class="actions">
-            <button type="button" @onclick="Cancel">Cancel</button>
-            <button type="button" @onclick="Save">
+            <button type="button" class="cancel-btn" @onclick="Cancel">Cancel</button>
+            <button type="button" class="save-btn" @onclick="Save">
                 @(IsEditMode ? "Update" : "Save")
             </button>
         </div>
